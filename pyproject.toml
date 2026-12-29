@@ -1,0 +1,12 @@
+[project]
+name = "pwb"
+version = "0.1.0"
+description = "Research and backtesting for Polymarket daily-temperature markets (read-only, paper only)"
+requires-python = ">=3.11"
+dependencies = ["requests", "numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
