@@ -32,6 +32,7 @@ def main(argv=None):
     cc.add_argument("--until", default="2026-12-28")
     cc.add_argument("--workers", type=int, default=8)
     sub.add_parser("crypto-analyse")
+    sub.add_parser("mm-backtest")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -64,6 +65,9 @@ def main(argv=None):
     elif a.cmd == "crypto-analyse":
         from .crypto import analysis as ca
         ca.main()
+    elif a.cmd == "mm-backtest":
+        from .crypto import mm
+        mm.main()
     elif a.cmd == "paper":
         from . import paper
         res = paper.run(Client(min_interval_s=0.0))

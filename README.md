@@ -67,3 +67,10 @@ after 3 months and 150 settled bets.
 markets). Polymarket's price is as accurate as a fair value computed from Binance second by second (Brier 0.158 vs
 0.160), and buying when it looked stale lost on 15-minute markets out of sample (test −4.7%) and was flat on hourly
 markets (test −0.2%). No edge for a trader without a speed advantage.
+
+## Market making on BTC Up/Down (2026-12-29)
+
+`python -m pwb mm-backtest` → `MARKET_MAKING.md`. Quoting both sides around the Binance fair value on the same
+10,670 markets, counting only fills where a real taker traded strictly through our price, lost heavily out of sample
+(15-minute: −$29,871 on $382,727 traded in test; hourly: −$6,959 on $101,773), positive on 2–5 of 23 test days.
+Cause: adverse selection; takers who hit our quotes were right far more often than our fair value. No edge.

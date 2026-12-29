@@ -1,0 +1,197 @@
+{
+ "generated": "2026-12-29T18:14:44+00:00",
+ "windows": {
+  "train": [
+   "2026-09-30",
+   "2026-11-14"
+  ],
+  "validation": [
+   "2026-11-14",
+   "2026-12-06"
+  ],
+  "test": [
+   "2026-12-06",
+   "2026-12-29"
+  ]
+ },
+ "series": {
+  "15m": {
+   "train_by_half_spread": {
+    "0.01": {
+     "markets": 4216,
+     "fills": 290733,
+     "volume_usd": 1177827.43460203,
+     "pnl_ex_rebate": -139494.30010588648,
+     "rebate": 1069.7071255047863,
+     "pnl": -138424.59298038168,
+     "pnl_per_usd_traded": -0.11752535975454947,
+     "markout_60s_per_usd": -0.07769557761817365,
+     "positive_days": 0,
+     "days": 45
+    },
+    "0.02": {
+     "markets": 4216,
+     "fills": 254587,
+     "volume_usd": 1037700.33133829,
+     "pnl_ex_rebate": -117013.00609103082,
+     "rebate": 943.2149892700435,
+     "pnl": -116069.79110176078,
+     "pnl_per_usd_traded": -0.11185289972112582,
+     "markout_60s_per_usd": -0.0656482324996185,
+     "positive_days": 0,
+     "days": 45
+    },
+    "0.03": {
+     "markets": 4216,
+     "fills": 222402,
+     "volume_usd": 912841.56936141,
+     "pnl_ex_rebate": -98266.51464726192,
+     "rebate": 829.3692881454682,
+     "pnl": -97437.14535911646,
+     "pnl_per_usd_traded": -0.10674047789834973,
+     "markout_60s_per_usd": -0.054614349291707665,
+     "positive_days": 0,
+     "days": 45
+    },
+    "0.05": {
+     "markets": 4216,
+     "fills": 169603,
+     "volume_usd": 699128.74383337,
+     "pnl_ex_rebate": -69937.59194427935,
+     "rebate": 635.4663272476835,
+     "pnl": -69302.12561703166,
+     "pnl_per_usd_traded": -0.09912641445271358,
+     "markout_60s_per_usd": -0.03544328330190652,
+     "positive_days": 3,
+     "days": 45
+    }
+   },
+   "chosen_half_spread": 0.05,
+   "validation": {
+    "markets": 2112,
+    "fills": 89581,
+    "volume_usd": 351538.66423931,
+    "pnl_ex_rebate": -38980.817206007094,
+    "rebate": 1287.5457851209628,
+    "pnl": -37693.27142088613,
+    "pnl_per_usd_traded": -0.10722368619807472,
+    "markout_60s_per_usd": -0.027430544249870212,
+    "positive_days": 0,
+    "days": 22
+   },
+   "test": {
+    "markets": 2207,
+    "fills": 106537,
+    "volume_usd": 382727.49222995,
+    "pnl_ex_rebate": -31632.954887046635,
+    "rebate": 1762.2272569285915,
+    "pnl": -29870.727630118043,
+    "pnl_per_usd_traded": -0.07804698705096194,
+    "markout_60s_per_usd": -0.03289133816146471,
+    "positive_days": 2,
+    "days": 23
+   },
+   "test_latency_5s": {
+    "markets": 2207,
+    "fills": 116564,
+    "volume_usd": 417916.40442955,
+    "pnl_ex_rebate": -37441.812836021876,
+    "rebate": 1934.0711791347114,
+    "pnl": -35507.74165688716,
+    "pnl_per_usd_traded": -0.08496374222341124,
+    "markout_60s_per_usd": -0.04789523909851867,
+    "positive_days": 2,
+    "days": 23
+   }
+  },
+  "1h": {
+   "train_by_half_spread": {
+    "0.01": {
+     "markets": 1056,
+     "fills": 73835,
+     "volume_usd": 374628.76029665,
+     "pnl_ex_rebate": -37348.99969137626,
+     "rebate": 333.619155902969,
+     "pnl": -37015.38053547329,
+     "pnl_per_usd_traded": -0.09880549615614839,
+     "markout_60s_per_usd": -0.044383687856139525,
+     "positive_days": 2,
+     "days": 45
+    },
+    "0.02": {
+     "markets": 1056,
+     "fills": 62023,
+     "volume_usd": 316478.08357342,
+     "pnl_ex_rebate": -29462.15481321816,
+     "rebate": 281.6434890876232,
+     "pnl": -29180.511324130537,
+     "pnl_per_usd_traded": -0.0922038929035695,
+     "markout_60s_per_usd": -0.029412119468284505,
+     "positive_days": 4,
+     "days": 45
+    },
+    "0.03": {
+     "markets": 1056,
+     "fills": 52402,
+     "volume_usd": 269126.0588949,
+     "pnl_ex_rebate": -23655.485465165195,
+     "rebate": 239.42467605483762,
+     "pnl": -23416.060789110357,
+     "pnl_per_usd_traded": -0.08700777949657737,
+     "markout_60s_per_usd": -0.013964816397167266,
+     "positive_days": 5,
+     "days": 45
+    },
+    "0.05": {
+     "markets": 1056,
+     "fills": 37890,
+     "volume_usd": 196259.79774142,
+     "pnl_ex_rebate": -15970.861326739516,
+     "rebate": 175.4927661291536,
+     "pnl": -15795.368560610363,
+     "pnl_per_usd_traded": -0.08048193640462924,
+     "markout_60s_per_usd": 0.014072095104798406,
+     "positive_days": 11,
+     "days": 45
+    }
+   },
+   "chosen_half_spread": 0.05,
+   "validation": {
+    "markets": 528,
+    "fills": 17869,
+    "volume_usd": 84954.78770733,
+    "pnl_ex_rebate": -4986.2358493928605,
+    "rebate": 77.84841057127021,
+    "pnl": -4908.38743882159,
+    "pnl_per_usd_traded": -0.057776466415654266,
+    "markout_60s_per_usd": 0.007694890794236044,
+    "positive_days": 7,
+    "days": 22
+   },
+   "test": {
+    "markets": 551,
+    "fills": 20890,
+    "volume_usd": 101773.31477659,
+    "pnl_ex_rebate": -7045.937892663826,
+    "rebate": 86.730346068431,
+    "pnl": -6959.207546595395,
+    "pnl_per_usd_traded": -0.06837949183312007,
+    "markout_60s_per_usd": -0.004577811426224721,
+    "positive_days": 5,
+    "days": 23
+   },
+   "test_latency_5s": {
+    "markets": 551,
+    "fills": 23460,
+    "volume_usd": 113480.03184324,
+    "pnl_ex_rebate": -8819.895857992451,
+    "rebate": 97.2879498578188,
+    "pnl": -8722.607908134632,
+    "pnl_per_usd_traded": -0.07686469387128779,
+    "markout_60s_per_usd": -0.020351691034972384,
+    "positive_days": 6,
+    "days": 23
+   }
+  }
+ }
+}
