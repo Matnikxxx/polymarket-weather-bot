@@ -26,6 +26,7 @@ def main(argv=None):
     lc.add_argument("--min-volume", type=float, default=5e4)
     lc.add_argument("--workers", type=int, default=8)
     sub.add_parser("longshot-analyse")
+    sub.add_parser("paper")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -51,6 +52,11 @@ def main(argv=None):
     elif a.cmd == "longshot-analyse":
         from . import longshot
         longshot.main()
+    elif a.cmd == "paper":
+        from . import paper
+        res = paper.run(Client(min_interval_s=0.0))
+        paper.write_md(res)
+        print(json.dumps(res, indent=1))
     elif a.cmd == "soccer-analyse":
         from .sports import analysis, report as srep
         from .sports import fd

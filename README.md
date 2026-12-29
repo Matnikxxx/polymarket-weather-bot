@@ -52,3 +52,10 @@ wider than in the top leagues, but trading them lost money and rarely filled. No
 outcomes does not pay: they win slightly *more* often than priced. Buying YES at 5–20¢ lost in the training period
 but made money in 2026 (validation and test). Found after looking at the data and unstable over time, so it is a
 hypothesis to forward-test, not an edge.
+
+## Paper forward test (started 2026-12-29)
+
+The cheap-YES pattern is being tested on new markets with fixed rules (`PAPER_RULES.md`). Run `python -m pwb paper`
+every few days: it records the $10 paper bets the rule would make at the live best ask, settles finished ones from
+Polymarket's resolution, appends to `paper/ledger.jsonl` and rewrites `PAPER.md`. No orders are placed. Verdict
+after 3 months and 150 settled bets.
