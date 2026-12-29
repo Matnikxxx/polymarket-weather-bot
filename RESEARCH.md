@@ -1,6 +1,6 @@
 # Research: Polymarket daily-temperature markets
 
-Generated 2026-12-29T11:03:21+00:00 from `results/collection_summary.json`, `results/backtest*.json` and `results/calibration.json`. Real data only.
+Generated 2026-12-29T11:06:12+00:00 from `results/collection_summary.json`, `results/backtest*.json` and `results/calibration.json`. Real data only.
 
 Models: **v1** = one forecast (Open-Meteo default) with per-city error stats; **v2** = inverse-MSE blend of 8 weather models plus, on the day, the observed max so far as a hard floor.
 
@@ -14,13 +14,13 @@ Resolution check (recomputed bracket from archived observations vs Polymarket's 
 
 | lead (days) | window | events | market | v1 | v2 |
 |---|---|---|---|---|---|
-| 1 | all | 729 | 0.5221 | 0.7914 | 0.7017 |
+| 1 | all | 729 | 0.5221 | 0.7914 | 0.7137 |
 | 2 | all | 521 | 0.6958 | 0.8245 | 0.7632 |
 | 3 | all | 196 | 0.7048 | 0.7954 | 0.7691 |
-| 1 | validation | 108 | 0.5040 | 0.7452 | 0.6910 |
+| 1 | validation | 108 | 0.5040 | 0.7452 | 0.6995 |
 | 2 | validation | 47 | 0.6734 | 0.7969 | 0.7570 |
 | 3 | validation | 5 | 0.6054 | 0.8090 | 0.7580 |
-| 1 | test | 62 | 0.4136 | 0.8262 | 0.6929 |
+| 1 | test | 62 | 0.4136 | 0.8262 | 0.7167 |
 | 2 | test | 23 | 0.6105 | 0.8122 | 0.7691 |
 | 3 | test | 4 | 0.4747 | 0.8492 | 0.7512 |
 
@@ -108,35 +108,35 @@ Train by margin:
 
 | | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
 |---|---|---|---|---|---|---|---|
-| margin 0.03 | 4035 | 28862.74 | 165.01 | -1811.83 | -0.063 | 0.362 | 2067 |
-| margin 0.05 | 3381 | 24825.63 | 147.43 | -1033.06 | -0.042 | 0.348 | 1455 |
-| margin 0.08 | 2627 | 19936.09 | 122.99 | -1231.79 | -0.062 | 0.333 | 933 |
-| margin 0.12 | 1839 | 14684.73 | 93.61 | -736.77 | -0.050 | 0.324 | 492 |
+| margin 0.03 | 4054 | 28935.74 | 165.88 | -1936.67 | -0.067 | 0.360 | 2071 |
+| margin 0.05 | 3398 | 24911.78 | 148.31 | -1099.35 | -0.044 | 0.346 | 1457 |
+| margin 0.08 | 2646 | 20038.67 | 124.06 | -1312.71 | -0.066 | 0.331 | 936 |
+| margin 0.12 | 1861 | 14800.25 | 94.93 | -905.40 | -0.061 | 0.319 | 494 |
 
 Chosen margin, out of sample:
 
 | | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
 |---|---|---|---|---|---|---|---|
-| validation | 1214 | 9099.80 | 57.14 | -662.25 | -0.073 | 0.324 | 487 |
-| test | 1272 | 8417.60 | 44.93 | -346.15 | -0.041 | 0.292 | 965 |
+| validation | 1224 | 9127.54 | 57.35 | -586.53 | -0.064 | 0.322 | 495 |
+| test | 1306 | 8465.33 | 45.53 | -463.90 | -0.055 | 0.282 | 988 |
 
 Test window by city:
 
 | | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
 |---|---|---|---|---|---|---|---|
-| london | 203 | 1283.36 | 6.89 | 91.12 | 0.071 | 0.251 | – |
-| nyc | 166 | 1141.81 | 5.48 | -405.02 | -0.355 | 0.289 | – |
-| paris | 187 | 1263.38 | 6.39 | -207.75 | -0.164 | 0.305 | – |
+| london | 212 | 1294.89 | 6.95 | 74.12 | 0.057 | 0.241 | – |
+| nyc | 171 | 1164.63 | 5.76 | -428.12 | -0.368 | 0.281 | – |
+| paris | 191 | 1264.47 | 6.40 | -208.85 | -0.165 | 0.298 | – |
 | seoul | 216 | 1460.11 | 7.73 | 159.63 | 0.109 | 0.282 | – |
-| shanghai | 206 | 1284.65 | 7.46 | -164.82 | -0.128 | 0.238 | – |
-| tokyo | 157 | 1054.02 | 5.52 | 226.43 | 0.215 | 0.363 | – |
-| wellington | 137 | 930.27 | 5.47 | -45.73 | -0.049 | 0.350 | – |
+| shanghai | 214 | 1306.51 | 7.64 | -186.87 | -0.143 | 0.229 | – |
+| tokyo | 162 | 1043.03 | 5.49 | 151.13 | 0.145 | 0.340 | – |
+| wellington | 140 | 931.68 | 5.56 | -24.95 | -0.027 | 0.336 | – |
 
 Test window by decision day (k = days before the target date):
 
 | | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
 |---|---|---|---|---|---|---|---|
-| 0 | 667 | 4370.39 | 27.09 | -116.65 | -0.027 | 0.198 | – |
+| 0 | 701 | 4418.11 | 27.68 | -234.40 | -0.053 | 0.184 | – |
 | 1 | 464 | 3110.71 | 14.18 | -40.22 | -0.013 | 0.412 | – |
 | 2 | 141 | 936.50 | 3.66 | -189.29 | -0.202 | 0.340 | – |
 
@@ -147,19 +147,19 @@ Walk-forward (margin chosen on all prior months):
 | 2026-01 | 0.03 | 0 | 0 | – |
 | 2026-02 | 0.03 | 0 | 0 | – |
 | 2026-03 | 0.03 | 344 | -501.86 | -0.207 |
-| 2026-04 | 0.12 | 424 | -614.49 | -0.180 |
-| 2026-05 | 0.12 | 453 | -403.77 | -0.111 |
-| 2026-06 | 0.12 | 431 | -276.59 | -0.080 |
-| 2026-07 | 0.12 | 486 | 544.97 | 0.142 |
-| 2026-08 | 0.12 | 472 | -772.71 | -0.208 |
-| 2026-09 | 0.12 | 490 | -217.71 | -0.062 |
-| 2026-10 | 0.12 | 483 | -4.92 | -0.002 |
-| 2026-11 | 0.12 | 475 | -439.96 | -0.131 |
-| 2026-12 | 0.12 | 469 | 9.10 | 0.003 |
+| 2026-04 | 0.12 | 427 | -618.75 | -0.181 |
+| 2026-05 | 0.12 | 458 | -463.80 | -0.127 |
+| 2026-06 | 0.12 | 437 | -323.01 | -0.092 |
+| 2026-07 | 0.12 | 495 | 437.05 | 0.112 |
+| 2026-08 | 0.12 | 473 | -649.63 | -0.174 |
+| 2026-09 | 0.12 | 496 | -223.85 | -0.064 |
+| 2026-10 | 0.12 | 498 | -18.28 | -0.006 |
+| 2026-11 | 0.12 | 483 | -589.22 | -0.175 |
+| 2026-12 | 0.12 | 482 | 62.76 | 0.021 |
 
 ## Verdict
 
 **v1**: beats the market's Brier at every lead on validation and test: no. Test 2082 trades, P&L 518.21 $ on 12959.49 $ (ROI 0.040); validation P&L -1127.17 $; walk-forward positive in 2 of 10 months with trades. No demonstrated edge out of sample.
 
-**v2**: beats the market's Brier at every lead on validation and test: no. Test 1272 trades, P&L -346.15 $ on 8417.60 $ (ROI -0.041); validation P&L -662.25 $; walk-forward positive in 2 of 10 months with trades. No demonstrated edge out of sample.
+**v2**: beats the market's Brier at every lead on validation and test: no. Test 1306 trades, P&L -463.90 $ on 8465.33 $ (ROI -0.055); validation P&L -586.53 $; walk-forward positive in 2 of 10 months with trades. No demonstrated edge out of sample.
 

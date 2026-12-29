@@ -90,10 +90,13 @@ def test_floor_truncates_and_renormalises():
     assert p[labels.index("13°C")] > 0.5
 
 
-def test_floor_far_above_mean_puts_mass_on_its_bracket():
+def test_floor_far_above_forecast_still_allows_more_warming():
+    # noon reading 14.2 beats the forecast of 5: the afternoon can still warm, so 15°C keeps real probability
     b = paris()
-    p = bracket_probs(5.0, 0.0, 0.5, b, floor_c=14.2)
-    assert p[[x.label for x in b].index("14°C")] == pytest.approx(1)
+    labels = [x.label for x in b]
+    p = bracket_probs(5.0, 0.0, 1.0, b, floor_c=14.2)
+    assert sum(p) == pytest.approx(1) and p[labels.index("13°C")] == 0.0
+    assert p[labels.index("14°C")] > 0.1 and p[labels.index("15°C")] > 0.1
 
 
 def test_sparse_model_does_not_shrink_the_error_sample():

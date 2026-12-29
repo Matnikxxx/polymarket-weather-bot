@@ -97,10 +97,9 @@ def bracket_probs(forecast_c: float, bias: float, sigma: float, brackets, floor_
     lo = lambda b: b.lo_c if hasattr(b, "lo_c") else b["lo_c"]
     hi = lambda b: b.hi_c if hasattr(b, "hi_c") else b["hi_c"]
     f = -math.inf if floor_c is None else floor_c
+    mu = max(mu, f)          # reading already above the forecast: centre on it, the afternoon can still warm
     p = [max(0.0, _cdf(hi(b), mu, sigma) - _cdf(max(lo(b), f), mu, sigma)) if hi(b) > f else 0.0 for b in brackets]
     s = sum(p)
-    if s <= 1e-12:                                   # floor far above the forecast: all mass where the floor sits
-        return [1.0 if lo(b) <= f < hi(b) else 0.0 for b in brackets]
     return [x / s for x in p]
 
 
