@@ -37,3 +37,10 @@ steps, so a noon same-day decision can only use a run from about a day earlier, 
 Bundesliga, Serie A, Ligue 1, Aug 2025 – Dec 2026) matched to Polymarket, 0 result mismatches. An hour before
 kickoff Polymarket is as accurate as Betfair's closing odds (Brier 0.5767 vs 0.5770), and at decision time its prices
 sit within about 1¢ of Betfair's (only 0.5% of gaps reach 3¢). The causal backtest found only 27 trades in total. No edge.
+
+## Smaller soccer leagues (2026-12-29)
+
+13 more leagues (Championship, League One/Two, Scotland, 2. Bundesliga, Serie B, LaLiga2, Ligue 2, Eredivisie,
+Belgium, Portugal, Turkey, Greece): 4,485 games matched, 0 result mismatches; `python -m pwb soccer-analyse --tier
+minor` → `SPORTS_MINOR.md`. Polymarket is again as accurate as Betfair close (Brier 0.5977 vs 0.5976). Price gaps are
+wider than in the top leagues, but trading them lost money and rarely filled. No edge.
