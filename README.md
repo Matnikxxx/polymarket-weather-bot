@@ -89,3 +89,11 @@ match-winner markets with every trade. An Elo rating built from earlier Polymark
 the price an hour before the match on every tour (Brier ATP 0.248 vs 0.217, WTA 0.239 vs 0.214, ITF 0.225 vs 0.194),
 betting on Elo disagreements lost or was inconsistent out of sample, and favourites' prices were calibrated within a
 few points with no stable direction. No edge, including the thin ITF tournaments.
+
+## Esports (2026-12-29)
+
+`python -m pwb esports-collect && python -m pwb esports-analyse` → `ESPORTS.md`. 29,398 resolved match markets
+across 11 titles, same Elo method as tennis. Polymarket was more accurate than Elo on CS2, LoL, Dota 2, Valorant,
+Rainbow Six, Overwatch, Call of Duty and Mobile Legends, and betting on disagreements lost. The exception is Honor of
+Kings (Elo Brier 0.227 vs 0.236; +20% ROI over 177 small trades, CI barely above zero), which did not pass the
+validation window and sits in markets with a few hundred dollars of volume: a weak candidate, not an edge.
