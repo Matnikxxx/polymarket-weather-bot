@@ -14,7 +14,9 @@ def main(argv=None):
     c.add_argument("--top-cities", type=int, default=8)
     c.add_argument("--since", type=dt.date.fromisoformat)
     c.add_argument("--workers", type=int, default=8)
-    sub.add_parser("backtest")
+    sub.add_parser("enrich")
+    b = sub.add_parser("backtest")
+    b.add_argument("--model", default="v1", choices=["v1", "v2"])
     sub.add_parser("report")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -23,9 +25,12 @@ def main(argv=None):
         s = collect.run(Client(min_interval_s=0.0), a.cities.split(",") if a.cities else None, a.top_cities,
                         a.since, workers=a.workers)
         print(json.dumps(s, indent=1))
+    elif a.cmd == "enrich":
+        from . import enrich
+        print(json.dumps(enrich.run(Client(min_interval_s=0.0)), indent=1))
     elif a.cmd == "backtest":
         from . import backtest
-        backtest.main()
+        backtest.main(model=a.model)
     elif a.cmd == "report":
         from . import report
         report.main()

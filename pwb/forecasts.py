@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 PREVIOUS_RUNS = "https://previous-runs-api.open-meteo.com/v1/forecast"
 DECISION_DAYS = (2, 1, 0)          # decide at 12:00 local on D-2, D-1 and D
 DECISION_HOUR = 12
+MODELS = ("ecmwf_ifs025", "gfs_seamless", "icon_seamless", "ukmo_seamless", "jma_seamless", "meteofrance_seamless",
+          "gem_seamless", "kma_seamless")
 
 
 def lead_for_decision(k: int) -> int:
@@ -22,12 +24,15 @@ def decision_ts(date: dt.date, k: int, tz: str) -> int:
 
 
 def forecast_max_series(client, lat: float, lon: float, tz: str, start: dt.date, end: dt.date,
-                        lead: int) -> dict[dt.date, float | None]:
-    """Daily max of the lead-`lead` hourly forecast for every local day in [start, end]; None for incomplete days."""
+                        lead: int, model: str | None = None) -> dict[dt.date, float | None]:
+    """Daily max of the lead-`lead` hourly forecast for every local day in [start, end]; None for incomplete days.
+    model=None is Open-Meteo's default blend (v1); otherwise one named model."""
     var = f"temperature_2m_previous_day{lead}"
-    h = client.get_json(PREVIOUS_RUNS, {"latitude": lat, "longitude": lon, "hourly": var,
-                                        "start_date": start.isoformat(), "end_date": end.isoformat(),
-                                        "timezone": tz})["hourly"]
+    params = {"latitude": lat, "longitude": lon, "hourly": var, "start_date": start.isoformat(),
+              "end_date": end.isoformat(), "timezone": tz}
+    if model:
+        params["models"] = model
+    h = client.get_json(PREVIOUS_RUNS, params)["hourly"]
     days: dict[dt.date, list] = {}
     for t, v in zip(h["time"], h[var]):
         days.setdefault(dt.date.fromisoformat(t[:10]), []).append(v)

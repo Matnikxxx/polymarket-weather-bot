@@ -50,3 +50,12 @@ def test_forecast_series_groups_by_local_day():
 
     s = forecast_max_series(C(), 0, 0, "UTC", dt.date(2026, 1, 15), dt.date(2026, 1, 16), lead=1)
     assert s == {dt.date(2026, 1, 15): 1.0, dt.date(2026, 1, 16): None}
+
+
+def test_model_param_is_sent():
+    from pwb.forecasts import MODELS, forecast_max_series
+    c = FakeClient({"temperature_2m_previous_day2": [5.0] * 24})
+    forecast_max_series(c, 0, 0, "UTC", dt.date(2026, 1, 15), dt.date(2026, 1, 15), 2, model="gfs_seamless")
+    assert c.params["models"] == "gfs_seamless" and len(MODELS) == 8
+    forecast_max_series(c, 0, 0, "UTC", dt.date(2026, 1, 15), dt.date(2026, 1, 15), 2)
+    assert "models" not in c.params
