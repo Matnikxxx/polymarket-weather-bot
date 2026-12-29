@@ -22,6 +22,10 @@ def main(argv=None):
     sc.add_argument("--divs", default="E0,SP1,D1,I1,F1")
     sc.add_argument("--seasons", default="2526,2627")
     sc.add_argument("--workers", type=int, default=4)
+    lc = sub.add_parser("longshot-collect")
+    lc.add_argument("--min-volume", type=float, default=5e4)
+    lc.add_argument("--workers", type=int, default=8)
+    sub.add_parser("longshot-analyse")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -41,6 +45,12 @@ def main(argv=None):
         from .sports import collect as sc
         print(json.dumps(sc.run(Client(min_interval_s=0.0), divs=a.divs.split(","), seasons=a.seasons.split(","),
                                 workers=a.workers), indent=1))
+    elif a.cmd == "longshot-collect":
+        from . import longshot
+        print(json.dumps(longshot.run_collect(Client(min_interval_s=0.0), a.min_volume, workers=a.workers), indent=1))
+    elif a.cmd == "longshot-analyse":
+        from . import longshot
+        longshot.main()
     elif a.cmd == "soccer-analyse":
         from .sports import analysis, report as srep
         from .sports import fd
