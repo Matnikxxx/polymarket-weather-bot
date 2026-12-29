@@ -61,7 +61,7 @@ def fetch_metars_range(client, station: str, a: dt.date, b: dt.date) -> list[tup
     text = client.get_text(IEM_ASOS, params)
     out = []
     for r in csv.DictReader(io.StringIO(text)):
-        if r.get("metar") and r.get("valid"):
+        if r.get("metar") and r.get("valid") and "MADISHF" not in r["metar"]:   # 5-min MADIS obs are not METARs
             ts = dt.datetime.strptime(r["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
             out.append((ts, r["metar"]))
     return out

@@ -9,7 +9,7 @@ def fetch_trades(client, condition_id: str) -> list[dict]:
     """All taker trades of a market (one row per taker order; BUY = taker paid the ask). Cursor-paged."""
     out, params = [], {"condition": condition_id, "limit": PAGE}
     while True:
-        d = client.get_json(TRADES, params)
+        d = client.get_json(TRADES, params, cache=False)   # raw trade pages are large; events.jsonl is the store
         rows = d.get("data") or []
         out += [{"ts": int(t["timestamp"]), "token": t["token_id"], "side": t["side"], "price": float(t["price"]),
                  "size": float(t["size"])} for t in rows]
@@ -46,3 +46,7 @@ def fill_buy(trades: list[dict], token: str, t: int, max_usd: float, window_s: i
 
 def fee_usd(shares: float, price: float, rate: float = 0.01) -> float:
     return shares * rate * price * (1 - price)
+
+
+def in_windows(trades: list[dict], windows: list[tuple[int, int]]) -> list[dict]:
+    return [t for t in trades if any(a <= t["ts"] < b for a, b in windows)]

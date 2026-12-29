@@ -66,3 +66,15 @@ def test_metar_range_end_is_inclusive():
     rows = fetch_metars_range(c, "KLGA", dt.date(2026, 7, 1), dt.date(2026, 7, 4))
     assert (c.p["year2"], c.p["month2"], c.p["day2"]) == (2026, 7, 5)       # IEM's end day is exclusive
     assert rows[0][0] == dt.datetime(2026, 7, 5, 3, 51, tzinfo=UTC)
+
+
+def test_madis_high_frequency_rows_dropped():
+    from pwb.metar import fetch_metars_range
+
+    class C:
+        def get_text(self, url, params=None, cache=True):
+            return ("station,valid,metar\nLGA,2026-07-04 00:00,KLGA 040000Z 25/20 A3000 RMK T02500200\n"
+                    "LGA,2026-07-04 00:05,KLGA 040005Z AUTO 31/20 A3000 RMK T03100200 MADISHF\n")
+
+    rows = fetch_metars_range(C(), "KLGA", dt.date(2026, 7, 4), dt.date(2026, 7, 4))
+    assert [r[1][:12] for r in rows] == ["KLGA 040000Z"]

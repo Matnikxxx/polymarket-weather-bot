@@ -8,10 +8,20 @@ FX = pathlib.Path(__file__).parent / "fixtures"
 UTC = dt.timezone.utc
 
 
+from pwb.forecasts import decision_ts
+
+T1 = decision_ts(dt.date(2026, 12, 28), 1, "Europe/Paris")
+
+
 class FakeClient:
+    calls = 0
+
     def get_json(self, url, params=None, cache=True):
         if "trades" in url:
-            return {"data": [{"timestamp": 1798400000, "token_id": "Y", "side": "BUY", "price": 0.2, "size": 5}],
+            assert cache is False                           # trades are not cached raw (size)
+            FakeClient.calls += 1
+            mk = lambda ts: {"timestamp": ts, "token_id": "Y", "side": "BUY", "price": 0.2, "size": 5}
+            return {"data": [mk(T1 - 7 * 3600), mk(T1 - 600), mk(T1 + 1800), mk(T1 + 3600)],
                     "pagination": {"next_cursor": None}}
         raise AssertionError(url)
 
@@ -28,7 +38,9 @@ def test_collect_event_end_to_end():
     raw = json.loads((FX / "event_paris_c.json").read_text())
     out = collect_event(FakeClient(), raw, station_data())
     assert out["skip"] is None
-    assert len(out["brackets"]) == 11 and all(len(b["trades"]) == 1 for b in out["brackets"])
+    assert len(out["brackets"]) == 11
+    # only trades within [t - 6h, t + 1h) of a decision time are kept
+    assert [t["ts"] for t in out["brackets"][0]["trades"]] == [T1 - 600, T1 + 1800]
     assert out["obs_max_c"] == 12.0
     assert out["forecasts"] == {"1": 11.8, "2": 12.1, "3": None}
     assert out["brackets"][out["resolved_idx_recomputed"]]["label"] == "12°C"
@@ -41,3 +53,16 @@ def test_collect_event_skips_without_station():
     raw["description"] = raw["description"].replace("(LFPB)", "")
     raw["resolutionSource"] = ""
     assert collect_event(FakeClient(), raw, None)["skip"] == "no_station"
+
+
+def test_run_resumes_without_refetching(tmp_path, monkeypatch):
+    from pwb import collect
+    raw = json.loads((FX / "event_paris_c.json").read_text())
+    monkeypatch.setattr(collect.markets, "fetch_closed_events", lambda c: iter([raw]))
+    monkeypatch.setattr(collect, "station_data", lambda c, st, a, b: station_data())
+    FakeClient.calls = 0
+    collect.run(FakeClient(), ["paris"], out_dir=str(tmp_path), results_dir=str(tmp_path), workers=1)
+    first = FakeClient.calls
+    s = collect.run(FakeClient(), ["paris"], out_dir=str(tmp_path), results_dir=str(tmp_path), workers=1)
+    assert first == 11 and FakeClient.calls == 11
+    assert (tmp_path / "events.jsonl").read_text().count("\n") == 1 and s["counts"] == {"ok": 1, "no_forecast_lead_3": 1}
