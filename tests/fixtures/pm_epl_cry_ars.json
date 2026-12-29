@@ -1,0 +1,61 @@
+{
+ "slug": "epl-cry-ars-2026-12-27",
+ "title": "Crystal Palace FC vs. Arsenal FC",
+ "startDate": "2026-12-19T19:50:37Z",
+ "startTime": "2026-12-27T19:00:00Z",
+ "endDate": "2026-12-27T19:00:00Z",
+ "closed": true,
+ "markets": [
+  {
+   "question": "Will Crystal Palace FC win on 2026-12-27?",
+   "groupItemTitle": "Crystal Palace FC",
+   "conditionId": "0x02eec53f2097b0c508a8634cea4f863368000300000000000000000000000000",
+   "clobTokenIds": "[\"1326496644523141207073729577492564624836469972637674421400272723650881257472\", \"1326496644523141207073729577492564624836469972637674421400272723650881257473\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0\", \"1\"]",
+   "gameStartTime": "2026-12-27 19:00:00+00",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.05,
+    "takerOnly": true,
+    "rebateRate": 0.15
+   },
+   "feesEnabled": true,
+   "closed": true
+  },
+  {
+   "question": "Will Crystal Palace FC vs. Arsenal FC end in a draw?",
+   "groupItemTitle": "Draw (Crystal Palace FC vs. Arsenal FC)",
+   "conditionId": "0x02eec53f2097b0c508a8634cea4f863368000300000000000000000000000100",
+   "clobTokenIds": "[\"1326496644523141207073729577492564624836469972637674421400272723650881257728\", \"1326496644523141207073729577492564624836469972637674421400272723650881257729\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"1\", \"0\"]",
+   "gameStartTime": "2026-12-27 19:00:00+00",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.05,
+    "takerOnly": true,
+    "rebateRate": 0.15
+   },
+   "feesEnabled": true,
+   "closed": true
+  },
+  {
+   "question": "Will Arsenal FC win on 2026-12-27?",
+   "groupItemTitle": "Arsenal FC",
+   "conditionId": "0x02eec53f2097b0c508a8634cea4f863368000300000000000000000000000200",
+   "clobTokenIds": "[\"1326496644523141207073729577492564624836469972637674421400272723650881257984\", \"1326496644523141207073729577492564624836469972637674421400272723650881257985\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0\", \"1\"]",
+   "gameStartTime": "2026-12-27 19:00:00+00",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.05,
+    "takerOnly": true,
+    "rebateRate": 0.15
+   },
+   "feesEnabled": true,
+   "closed": true
+  }
+ ]
+}

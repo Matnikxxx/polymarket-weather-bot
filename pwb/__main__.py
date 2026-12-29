@@ -18,6 +18,11 @@ def main(argv=None):
     b = sub.add_parser("backtest")
     b.add_argument("--model", default="v1", choices=["v1", "v2"])
     sub.add_parser("report")
+    sc = sub.add_parser("soccer-collect")
+    sc.add_argument("--divs", default="E0,SP1,D1,I1,F1")
+    sc.add_argument("--seasons", default="2526,2627")
+    sc.add_argument("--workers", type=int, default=4)
+    sub.add_parser("soccer-analyse")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     if a.cmd == "collect":
@@ -31,6 +36,13 @@ def main(argv=None):
     elif a.cmd == "backtest":
         from . import backtest
         backtest.main(model=a.model)
+    elif a.cmd == "soccer-collect":
+        from .sports import collect as sc
+        print(json.dumps(sc.run(Client(min_interval_s=0.0), divs=a.divs.split(","), seasons=a.seasons.split(","),
+                                workers=a.workers), indent=1))
+    elif a.cmd == "soccer-analyse":
+        from .sports import analysis, report as srep
+        srep.write(analysis.main())
     elif a.cmd == "report":
         from . import report
         report.main()
