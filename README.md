@@ -17,7 +17,7 @@ python -m pwb report                   # -> RESEARCH.md, results/calibration.jso
 
 On 2,135 resolved events in 7 cities (Dec 2025 – Dec 2026), a single archived weather-model forecast with
 per-city error statistics is **less accurate than the market's own prices** at every lead time (Brier 0.79–0.82
-vs 0.52–0.70), and the market is well calibrated. The backtest lost on validation (−7.5%) and was positive in
+vs 0.52–0.70), and the market is well calibrated. The backtest lost on validation (−6.7%), made +4.0% on the test window, and was positive in
 only 2 of 10 walk-forward months, so there is no demonstrated edge. Details: [RESEARCH.md](RESEARCH.md).
 
 Design: `docs/superpowers/specs/2026-12-29-weather-markets-design.md`; plan:

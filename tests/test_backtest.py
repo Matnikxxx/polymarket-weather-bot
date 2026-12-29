@@ -88,3 +88,11 @@ def test_compare_market_and_model_brier():
     assert row["brier_market"] == pytest.approx(0.3 ** 2 + 0.6 ** 2 + 0.3 ** 2)
     assert row["brier_model"] < 0.01
     assert sum(r["n"] for r in c["market_calibration"]) == 3
+
+
+def test_limit_order_fills_cheap_trades_only():
+    # the next-hour average (0.96) would fail the margin, but a limit order at t still gets the 0.93 trade
+    r = run_one([tr(T1 - 60, 0.93, 10), tr(T1 + 60, 0.99, 100), tr(T1 + 120, 0.93, 5)], margin=0.05)
+    assert r["metrics"]["n_trades"] == 1
+    t = r["trades"][0]
+    assert t["shares"] == pytest.approx(5) and t["price"] == pytest.approx(0.93)

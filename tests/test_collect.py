@@ -87,3 +87,22 @@ def test_failed_event_is_not_written_and_run_continues(tmp_path, monkeypatch):
     lines = (tmp_path / "events.jsonl").read_text().splitlines()
     assert len(lines) == 1 and json.loads(lines[0])["slug"] == other["slug"]
     assert s["failed_will_retry"] == 1
+
+
+def test_station_failure_writes_nothing_and_other_stations_continue(tmp_path, monkeypatch):
+    from pwb import collect
+    from pwb.http import HttpError
+    paris = json.loads((FX / "event_paris_c.json").read_text())
+    nyc = json.loads((FX / "event_nyc_wu.json").read_text())
+
+    def sd(c, st, a, b):
+        if st == "KLGA":
+            raise HttpError("u", 503)
+        return station_data()
+
+    monkeypatch.setattr(collect.markets, "fetch_closed_events", lambda c: iter([nyc, paris]))
+    monkeypatch.setattr(collect, "station_data", sd)
+    s = collect.run(FakeClient(), ["paris", "nyc"], out_dir=str(tmp_path), results_dir=str(tmp_path), workers=1)
+    lines = (tmp_path / "events.jsonl").read_text().splitlines()
+    assert [json.loads(l)["city"] for l in lines] == ["paris"]
+    assert s["failed_will_retry"] == 1

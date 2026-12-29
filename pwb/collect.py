@@ -68,10 +68,7 @@ def _safe(client, raw, sd):
 
 
 def station_data(client, station: str, start: dt.date, end: dt.date) -> StationData | None:
-    try:
-        meta = metar.station_meta(client, station)
-    except (HttpError, KeyError, IndexError):
-        return None
+    meta = metar.station_meta(client, station)
     rows = metar.fetch_metars_range(client, station, start - dt.timedelta(days=1), end + dt.timedelta(days=1))
     fc = {l: forecasts.forecast_max_series(client, meta["lat"], meta["lon"], meta["tz"], start, end, l) for l in LEADS}
     return StationData(meta, rows, fc)
@@ -104,7 +101,12 @@ def run(client, cities=None, top_cities: int = 8, since: dt.date | None = None, 
             if not items:
                 continue
             dates = [e.date for _, e in items]
-            sd = station_data(client, st, min(dates), max(dates)) if st else None
+            try:
+                sd = station_data(client, st, min(dates), max(dates)) if st else None
+            except (HttpError, OSError, ValueError, KeyError, IndexError) as ex:   # retried next run
+                log.warning("station %s failed, %d events will retry next run: %s", st, len(items), ex)
+                failed += len(items)
+                continue
             for rec in pool.map(lambda re_: _safe(client, re_[0], sd), items):
                 if rec is None:                      # not written, so the next run retries it
                     failed += 1

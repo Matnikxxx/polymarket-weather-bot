@@ -30,11 +30,13 @@ def ref_price(trades: list[dict], token: str, t: int) -> float | None:
     return p
 
 
-def fill_buy(trades: list[dict], token: str, t: int, max_usd: float, window_s: int = 3600):
-    """Buy at the prices taker buys of this token paid in [t, t+window), up to each trade's size."""
+def fill_buy(trades: list[dict], token: str, t: int, max_usd: float, window_s: int = 3600,
+             max_price: float = 1.0):
+    """A marketable limit order placed at t: buy at the prices taker buys of this token paid in [t, t+window),
+    up to each trade's size, skipping trades above max_price (the limit is fixed at t, not after the fact)."""
     shares = spent = 0.0
     for x in trades:
-        if x["ts"] < t or x["token"] != token or x["side"] != "BUY":
+        if x["ts"] < t or x["token"] != token or x["side"] != "BUY" or x["price"] > max_price:
             continue
         if x["ts"] >= t + window_s or spent >= max_usd:
             break
@@ -50,3 +52,13 @@ def fee_usd(shares: float, price: float, rate: float = 0.01) -> float:
 
 def in_windows(trades: list[dict], windows: list[tuple[int, int]]) -> list[dict]:
     return [t for t in trades if any(a <= t["ts"] < b for a, b in windows)]
+
+
+def limit_price(p: float, margin: float, rate: float = 0.01) -> float:
+    """Highest price x with x + fee per share (rate*x*(1-x)) <= p - margin, i.e. the edge still clears the margin."""
+    c = p - margin
+    if c <= 0:
+        return 0.0
+    if rate == 0:
+        return min(c, 1.0)
+    return min(1.0, ((1 + rate) - ((1 + rate) ** 2 - 4 * rate * c) ** 0.5) / (2 * rate))

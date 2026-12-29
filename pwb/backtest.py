@@ -10,7 +10,7 @@ import os
 
 from .forecasts import DECISION_DAYS, decision_ts, lead_for_decision
 from .model import ErrorStats, bracket_probs
-from .trades import fee_usd, fill_buy, ref_price
+from .trades import fee_usd, fill_buy, limit_price, ref_price
 
 MARGINS = (0.03, 0.05, 0.08, 0.12)
 
@@ -27,7 +27,7 @@ def run(events: list[dict], margin: float, stake_usd: float = 10.0, start: dt.da
         end: dt.date | None = None, ks=DECISION_DAYS, stats: ErrorStats | None = None) -> dict:
     events = usable(events)
     stats = stats or ErrorStats(events)
-    trades_out, no_fill, edge_gone = [], 0, 0
+    trades_out, no_fill = [], 0
     for e in events:
         d = _d(e)
         if (start and d < start) or (end and d >= end):
@@ -48,25 +48,23 @@ def run(events: list[dict], margin: float, stake_usd: float = 10.0, start: dt.da
                     ref = ref_price(b["trades"], token, t)
                     if ref is None or p - ref < margin:
                         continue
-                    fl = fill_buy(b["trades"], token, t, stake_usd)
+                    rate = b.get("fee_rate", 0.01)
+                    fl = fill_buy(b["trades"], token, t, stake_usd, max_price=limit_price(p, margin, rate))
                     if fl is None:
                         no_fill += 1
                         continue
                     shares, avg = fl
-                    fee = fee_usd(shares, avg, b.get("fee_rate", 0.01))   # shortcut: fee at the average fill price
-                    if p - avg - fee / shares < margin:
-                        edge_gone += 1
-                        continue
+                    fee = fee_usd(shares, avg, rate)   # shortcut: fee at the average fill price
                     won = (e["winner_idx"] == i) == (side == "YES")
                     held.add((i, side))
                     trades_out.append({"slug": e["slug"], "city": e["city"], "date": e["date"], "k": k, "lead": lead,
                                        "bracket": b["label"], "side": side, "p_model": round(p, 4), "ref": ref,
                                        "price": avg, "shares": shares, "cost": shares * avg, "fee": fee, "won": won,
                                        "pnl": (shares if won else 0.0) - shares * avg - fee})
-    return {"margin": margin, "trades": trades_out, "metrics": metrics(trades_out, no_fill, edge_gone)}
+    return {"margin": margin, "trades": trades_out, "metrics": metrics(trades_out, no_fill)}
 
 
-def metrics(tr: list[dict], no_fill: int = 0, edge_gone: int = 0) -> dict:
+def metrics(tr: list[dict], no_fill: int = 0) -> dict:
     def agg(rows):
         staked = sum(t["cost"] for t in rows)
         pnl = sum(t["pnl"] for t in rows)
@@ -75,7 +73,7 @@ def metrics(tr: list[dict], no_fill: int = 0, edge_gone: int = 0) -> dict:
                 "win_rate": sum(t["won"] for t in rows) / len(rows) if rows else None,
                 "avg_edge_at_entry": sum(t["p_model"] - t["price"] for t in rows) / len(rows) if rows else None}
     m = agg(tr)
-    m.update(no_fill=no_fill, edge_gone=edge_gone)
+    m.update(no_fill=no_fill)
     for key in ("city", "k", "side"):
         g = collections.defaultdict(list)
         for t in tr:

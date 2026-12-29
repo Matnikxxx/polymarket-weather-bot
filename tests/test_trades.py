@@ -54,3 +54,10 @@ def test_fetch_trades_pages_by_cursor():
     assert [t["ts"] for t in out] == [T, T + 1, T + 2]
     assert [p.get("cursor") for p in c.calls] == [None, "c1"]
     assert all(p["condition"] == "0xabc" and p["limit"] == 1000 and "offset" not in p for p in c.calls)
+
+
+def test_fill_respects_limit_price():
+    trades = [tr(T + 5, 0.99, 100), tr(T + 6, 0.93, 5), tr(T + 7, 0.95, 100)]
+    shares, avg = fill_buy(trades, "Y", T, max_usd=10, max_price=0.94)
+    assert (shares, avg) == (5, 0.93)
+    assert fill_buy(trades, "Y", T, max_usd=10, max_price=0.90) is None
