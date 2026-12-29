@@ -34,6 +34,10 @@ def main(argv=None):
     sub.add_parser("crypto-analyse")
     sub.add_parser("mm-backtest")
     sub.add_parser("latency")
+    tc = sub.add_parser("tennis-collect")
+    tc.add_argument("--tours", default="atp,wta,itf")
+    tc.add_argument("--workers", type=int, default=8)
+    sub.add_parser("tennis-analyse")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -66,6 +70,12 @@ def main(argv=None):
     elif a.cmd == "crypto-analyse":
         from .crypto import analysis as ca
         ca.main()
+    elif a.cmd == "tennis-collect":
+        from .tennis import collect as tcol
+        print(json.dumps(tcol.run(Client(min_interval_s=0.0), tuple(a.tours.split(",")), workers=a.workers), indent=1))
+    elif a.cmd == "tennis-analyse":
+        from .tennis import analysis as tan
+        tan.main()
     elif a.cmd == "latency":
         from .crypto import lag
         lag.main()
