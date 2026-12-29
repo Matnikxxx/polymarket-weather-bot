@@ -88,3 +88,17 @@ def test_report_writes_verdict(tmp_path):
     report.write(res, path=str(path), collection={"by_league": {}})
     text = path.read_text()
     assert "## Verdict" in text and "No demonstrated edge" in text and "0.6000" in text
+
+
+def test_main_filters_leagues_and_tags_outputs(tmp_path):
+    import json
+    gs = []
+    for d in range(1, 29):
+        for lg in ("epl", "elc"):
+            g = game({}, day=d)
+            g.update(league=lg, slug=f"{lg}{d}", date=f"2026-11-{d:02d}")
+            gs.append(g)
+    p = tmp_path / "g.jsonl"
+    p.write_text("\n".join(json.dumps(g) for g in gs))
+    res = analysis.main(str(p), str(tmp_path), leagues={"elc"}, tag="soccer_minor")
+    assert res["n_games"] == 28 and (tmp_path / "soccer_minor_backtest.json").exists()

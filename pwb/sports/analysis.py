@@ -101,8 +101,8 @@ def _win(games, margin, ds):
     return run(games, margin, start=ds[0], end=ds[-1] + dt.timedelta(days=1)) if ds else None
 
 
-def main(path="data/soccer/games.jsonl", results="results") -> dict:
-    games = [json.loads(l) for l in open(path) if l.strip()]
+def main(path="data/soccer/games.jsonl", results="results", leagues=None, tag="soccer") -> dict:
+    games = [g for g in (json.loads(l) for l in open(path) if l.strip()) if leagues is None or g["league"] in leagues]
     sp = splits(games)
     rng = lambda w: dict(start=sp[w][0], end=sp[w][-1] + dt.timedelta(days=1))
     acc = {w: accuracy(games, **(rng(w) if w != "all" else {})) for w in ("all", "validation", "test")}
@@ -126,6 +126,6 @@ def main(path="data/soccer/games.jsonl", results="results") -> dict:
            "windows": {k: [str(v[0]), str(v[-1])] for k, v in sp.items()}, "train_by_margin": train,
            "chosen_margin": best, "validation": _win(games, best, sp["validation"])["metrics"],
            "test": test["metrics"], "test_trades": test["trades"], "walk_forward": folds}
-    json.dump(acc, open(f"{results}/soccer_accuracy.json", "w"), indent=1)
-    json.dump(res, open(f"{results}/soccer_backtest.json", "w"), indent=1)
+    json.dump(acc, open(f"{results}/{tag}_accuracy.json", "w"), indent=1)
+    json.dump(res, open(f"{results}/{tag}_backtest.json", "w"), indent=1)
     return {"accuracy": acc, **{k: v for k, v in res.items() if k != "test_trades"}}

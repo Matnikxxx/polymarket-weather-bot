@@ -11,6 +11,12 @@ URL = "https://www.football-data.co.uk/mmz4281/{season}/{div}.csv"
 # football-data division -> (Polymarket sport code, Polymarket series id)
 LEAGUES = {"E0": ("epl", "10188"), "SP1": ("lal", "10193"), "D1": ("bun", "10194"), "I1": ("sea", "10203"),
            "F1": ("fl1", "10195")}
+MINOR = {"E1": ("elc", "10355"), "E2": ("el1", "11435"), "E3": ("el2", "11436"), "SC0": ("scop", "10674"),
+         "D2": ("bl2", "10670"), "I2": ("itsb", "10676"), "SP2": ("es2", "10672"), "F2": ("fr2", "10675"),
+         "N1": ("ere", "10286"), "B1": ("bel1", "12351"), "P1": ("por", "10330"), "T1": ("tur", "10292"),
+         "G1": ("gre1", "12356")}
+MAJOR = tuple(LEAGUES)
+LEAGUES = {**LEAGUES, **MINOR}
 SEASONS = ("2526", "2627")
 SNAPSHOT_HOUR = 18   # football-data collects pre-match odds on "Friday/Tuesday afternoons"; we assume known by 18:00 UK
 

@@ -33,7 +33,7 @@ def game_record(client, g: dict, e: dict) -> dict:
             **{k: g[k] for k in ("bf_snap", "bf_close", "avg_snap", "avg_close")}, "outcomes": outs}
 
 
-def run(client, divs=tuple(fd.LEAGUES), seasons=fd.SEASONS, out_dir="data/soccer", results_dir="results",
+def run(client, divs=fd.MAJOR, seasons=fd.SEASONS, out_dir="data/soccer", results_dir="results",
         workers: int = 4) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "games.jsonl")

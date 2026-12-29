@@ -22,7 +22,8 @@ def main(argv=None):
     sc.add_argument("--divs", default="E0,SP1,D1,I1,F1")
     sc.add_argument("--seasons", default="2526,2627")
     sc.add_argument("--workers", type=int, default=4)
-    sub.add_parser("soccer-analyse")
+    sa = sub.add_parser("soccer-analyse")
+    sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     if a.cmd == "collect":
@@ -42,7 +43,11 @@ def main(argv=None):
                                 workers=a.workers), indent=1))
     elif a.cmd == "soccer-analyse":
         from .sports import analysis, report as srep
-        srep.write(analysis.main())
+        from .sports import fd
+        divs = fd.MAJOR if a.tier == "major" else tuple(fd.MINOR)
+        tag = "soccer" if a.tier == "major" else "soccer_minor"
+        srep.write(analysis.main(leagues={fd.LEAGUES[d][0] for d in divs}, tag=tag),
+                   path="SPORTS.md" if a.tier == "major" else "SPORTS_MINOR.md")
     elif a.cmd == "report":
         from . import report
         report.main()
