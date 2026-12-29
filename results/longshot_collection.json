@@ -1,0 +1,18 @@
+{
+ "generated": "2026-12-29T15:08:14+00:00",
+ "markets": 18290,
+ "by_category": {
+  "politics": 14689,
+  "geopolitics": 816,
+  "world": 383,
+  "economy": 926,
+  "tech": 1476
+ },
+ "with_decision": {
+  "30": 6628,
+  "7": 10955,
+  "1": 12144
+ },
+ "yes_rate": 0.23690541279387645,
+ "failed_will_retry": 0
+}

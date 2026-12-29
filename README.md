@@ -44,3 +44,11 @@ sit within about 1¢ of Betfair's (only 0.5% of gaps reach 3¢). The causal back
 Belgium, Portugal, Turkey, Greece): 4,485 games matched, 0 result mismatches; `python -m pwb soccer-analyse --tier
 minor` → `SPORTS_MINOR.md`. Polymarket is again as accurate as Betfair close (Brier 0.5977 vs 0.5976). Price gaps are
 wider than in the top leagues, but trading them lost money and rarely filled. No edge.
+
+## Long-shot study (2026-12-29)
+
+18,290 resolved Yes/No markets (politics, geopolitics, world, economy, tech; volume ≥ $50k);
+`python -m pwb longshot-collect && python -m pwb longshot-analyse` → `LONGSHOT.md`. Betting against cheap YES
+outcomes does not pay: they win slightly *more* often than priced. Buying YES at 5–20¢ lost in the training period
+but made money in 2026 (validation and test). Found after looking at the data and unstable over time, so it is a
+hypothesis to forward-test, not an edge.
