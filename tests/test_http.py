@@ -64,3 +64,13 @@ def test_get_text_cached(tmp_path):
     assert c.get_text("https://x/csv", {"q": 1}) == "a,b\n1,2\n"
     assert c.get_text("https://x/csv", {"q": 1}) == "a,b\n1,2\n"
     assert len(s.calls) == 1
+
+
+def test_retry_after_header_is_honoured(tmp_path, monkeypatch):
+    waits = []
+    monkeypatch.setattr(http.time, "sleep", waits.append)
+    r = FakeResp(429, {})
+    r.headers = {"Retry-After": "7"}
+    s = FakeSession([r, FakeResp(200, [1])])
+    assert http.Client(cache_dir=str(tmp_path), session=s, min_interval_s=0).get_json("https://x") == [1]
+    assert 7 in waits

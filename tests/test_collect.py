@@ -66,3 +66,24 @@ def test_run_resumes_without_refetching(tmp_path, monkeypatch):
     s = collect.run(FakeClient(), ["paris"], out_dir=str(tmp_path), results_dir=str(tmp_path), workers=1)
     assert first == 11 and FakeClient.calls == 11
     assert (tmp_path / "events.jsonl").read_text().count("\n") == 1 and s["counts"] == {"ok": 1, "no_forecast_lead_3": 1}
+
+
+def test_failed_event_is_not_written_and_run_continues(tmp_path, monkeypatch):
+    from pwb import collect
+    from pwb.http import HttpError
+    raw = json.loads((FX / "event_paris_c.json").read_text())
+    other = {**raw, "slug": raw["slug"].replace("28", "27")}
+    monkeypatch.setattr(collect.markets, "fetch_closed_events", lambda c: iter([raw, other]))
+    monkeypatch.setattr(collect, "station_data", lambda c, st, a, b: station_data())
+    real = collect.collect_event
+
+    def flaky(client, r, sd):
+        if r["slug"] == raw["slug"]:
+            raise HttpError("u", 429)
+        return real(client, r, sd)
+
+    monkeypatch.setattr(collect, "collect_event", flaky)
+    s = collect.run(FakeClient(), ["paris"], out_dir=str(tmp_path), results_dir=str(tmp_path), workers=2)
+    lines = (tmp_path / "events.jsonl").read_text().splitlines()
+    assert len(lines) == 1 and json.loads(lines[0])["slug"] == other["slug"]
+    assert s["failed_will_retry"] == 1

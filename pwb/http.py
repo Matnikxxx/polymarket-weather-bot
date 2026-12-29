@@ -64,5 +64,11 @@ class Client:
                 if status not in RETRY_STATUS:
                     raise HttpError(url, status)
             if attempt < len(BACKOFF_S):
-                time.sleep(BACKOFF_S[attempt])
+                wait = BACKOFF_S[attempt]
+                if status == 429:                    # rate limited: honour Retry-After, else back off harder
+                    try:
+                        wait = float(r.headers.get("Retry-After"))
+                    except (TypeError, ValueError, AttributeError):
+                        wait = 15 * 2 ** attempt
+                time.sleep(wait)
         raise HttpError(url, status)

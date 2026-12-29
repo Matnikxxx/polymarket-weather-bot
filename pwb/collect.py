@@ -59,6 +59,14 @@ def collect_event(client, raw: dict, sd: StationData | None) -> dict:
     return out
 
 
+def _safe(client, raw, sd):
+    try:
+        return collect_event(client, raw, sd)
+    except (HttpError, OSError, ValueError) as ex:
+        log.warning("event %s failed, will retry next run: %s", raw.get("slug"), ex)
+        return None
+
+
 def station_data(client, station: str, start: dt.date, end: dt.date) -> StationData | None:
     try:
         meta = metar.station_meta(client, station)
@@ -86,7 +94,7 @@ def run(client, cities=None, top_cities: int = 8, since: dt.date | None = None, 
         by_station[e.station].append((r, e))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "events.jsonl")
-    done = set()
+    done, failed = set(), 0
     if os.path.exists(path):
         with open(path) as f:
             done = {json.loads(l)["slug"] for l in f if l.strip()}
@@ -97,7 +105,10 @@ def run(client, cities=None, top_cities: int = 8, since: dt.date | None = None, 
                 continue
             dates = [e.date for _, e in items]
             sd = station_data(client, st, min(dates), max(dates)) if st else None
-            for rec in pool.map(lambda re_: collect_event(client, re_[0], sd), items):
+            for rec in pool.map(lambda re_: _safe(client, re_[0], sd), items):
+                if rec is None:                      # not written, so the next run retries it
+                    failed += 1
+                    continue
                 f.write(json.dumps(rec) + "\n")
                 f.flush()
             log.info("%s done (%d new events)", st, len(items))
@@ -116,7 +127,7 @@ def run(client, cities=None, top_cities: int = 8, since: dt.date | None = None, 
                         reasons[f"no_forecast_lead_{l_}"] += 1
                 check[rec["rule"]]["match" if rec["resolved_idx_recomputed"] == rec["winner_idx"] else "mismatch"] += 1
     summary = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "cities": cities,
-               "events_ok_by_city": dict(per_city), "counts": dict(reasons),
+               "events_ok_by_city": dict(per_city), "counts": dict(reasons), "failed_will_retry": failed,
                "resolution_check": {k: {**v, "mismatch_rate": round(v["mismatch"] / max(1, sum(v.values())), 4)}
                                     for k, v in check.items()}}
     os.makedirs(results_dir, exist_ok=True)
