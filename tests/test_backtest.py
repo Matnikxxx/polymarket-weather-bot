@@ -86,7 +86,7 @@ def test_compare_market_and_model_brier():
     row = c["by_lead"]["2"]
     assert row["n"] == 1
     assert row["brier_market"] == pytest.approx(0.3 ** 2 + 0.6 ** 2 + 0.3 ** 2)
-    assert row["brier_model"] < 0.01
+    assert row["brier_v1"] < 0.01
     assert sum(r["n"] for r in c["market_calibration"]) == 3
 
 
@@ -96,3 +96,43 @@ def test_limit_order_fills_cheap_trades_only():
     assert r["metrics"]["n_trades"] == 1
     t = r["trades"][0]
     assert t["shares"] == pytest.approx(5) and t["price"] == pytest.approx(0.93)
+
+
+def v2(e, so_far=None):
+    e["fc_models"] = {"a": {"1": 50.0, "2": 50.0, "3": 50.0}, "b": {"1": 50.2, "2": 50.2, "3": 50.2}}
+    e["obs_so_far"] = {"0": so_far, "1": None, "2": None}
+    return e
+
+
+T0 = decision_ts(D, 0, "UTC")
+
+
+def test_v2_trades_on_blended_forecast():
+    hist = [v2(e) for e in history()]
+    r = backtest.run(hist + [v2(ev(D, 50.0, [tr(T1 - 60, 0.40, 10), tr(T1 + 60, 0.40, 100)]))], 0.05, start=D,
+                     end=D + dt.timedelta(1), ks=(1,), model="v2")
+    assert r["metrics"]["n_trades"] == 1 and r["trades"][0]["bracket"] == "mid"
+
+
+def test_v2_floor_rules_out_an_already_beaten_bracket():
+    hist = [v2(e) for e in history()]
+    trades = [tr(T0 - 60, 0.40, 10), tr(T0 + 60, 0.40, 100)]
+    no_floor = backtest.run(hist + [v2(ev(D, 50.0, trades))], 0.05, start=D, end=D + dt.timedelta(1), ks=(0,),
+                            model="v2")
+    floor = backtest.run(hist + [v2(ev(D, 101.0, trades, won_mid=False), so_far=100.4)], 0.05, start=D,
+                         end=D + dt.timedelta(1), ks=(0,), model="v2")
+    assert no_floor["metrics"]["n_trades"] == 1
+    assert floor["metrics"]["n_trades"] == 0
+
+
+def test_compare_scores_models_on_the_same_events():
+    from pwb.report import compare
+    hist = [v2(e) for e in history()]
+    e = v2(ev(D, 50.0))
+    for b, tok, p in zip(e["brackets"], "LMH", (0.30, 0.40, 0.30)):
+        b["trades"] = [tr(T1 - 60, p, 10, token=tok)]
+    plain = ev(D + dt.timedelta(1), 50.0)                     # no v2 inputs: must be left out of both
+    for b, tok, p in zip(plain["brackets"], "LMH", (0.30, 0.40, 0.30)):
+        b["trades"] = [tr(decision_ts(D + dt.timedelta(1), 1, "UTC") - 60, p, 10, token=tok)]
+    c = compare(hist + [e, plain], start=D, end=D + dt.timedelta(2), ks=(1,), models=("v1", "v2"))
+    assert c["by_lead"]["2"]["n"] == 1 and {"brier_v1", "brier_v2", "brier_market"} <= set(c["by_lead"]["2"])

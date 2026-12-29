@@ -9,7 +9,7 @@ import json
 import os
 
 from .forecasts import DECISION_DAYS, decision_ts, lead_for_decision
-from .model import ErrorStats, bracket_probs
+from .model import Blend, ErrorStats, bracket_probs
 from .trades import fee_usd, fill_buy, limit_price, ref_price
 
 MARGINS = (0.03, 0.05, 0.08, 0.12)
@@ -23,10 +23,30 @@ def usable(events):
     return [e for e in events if e.get("skip") is None]
 
 
+def make_stats(events, model):
+    return Blend(events) if model == "v2" else ErrorStats(events)
+
+
+def predict(e: dict, k: int, model: str, stats) -> list[float] | None:
+    """Bracket probabilities for event e at decision k, using only information available then (None = no view)."""
+    d, lead = _d(e), lead_for_decision(k)
+    before = d - dt.timedelta(days=k)
+    if model == "v2":
+        now = {m: v.get(str(lead)) for m, v in (e.get("fc_models") or {}).items()}
+        st = stats.stats(e["city"], lead, before, now)
+        if st is None:
+            return None
+        floor = (e.get("obs_so_far") or {}).get(str(k)) if k == 0 else None
+        return bracket_probs(st[0], st[1], st[2], e["brackets"], floor_c=floor)
+    f = e["forecasts"].get(str(lead))
+    st = stats.stats(e["city"], lead, before=before)
+    return None if f is None or st is None else bracket_probs(f, st[0], st[1], e["brackets"])
+
+
 def run(events: list[dict], margin: float, stake_usd: float = 10.0, start: dt.date | None = None,
-        end: dt.date | None = None, ks=DECISION_DAYS, stats: ErrorStats | None = None) -> dict:
+        end: dt.date | None = None, ks=DECISION_DAYS, stats=None, model: str = "v1") -> dict:
     events = usable(events)
-    stats = stats or ErrorStats(events)
+    stats = stats or make_stats(events, model)
     trades_out, no_fill = [], 0
     for e in events:
         d = _d(e)
@@ -36,11 +56,9 @@ def run(events: list[dict], margin: float, stake_usd: float = 10.0, start: dt.da
         for k in ks:
             t = decision_ts(d, k, tz)
             lead = lead_for_decision(k)
-            f = e["forecasts"].get(str(lead))
-            st = stats.stats(e["city"], lead, before=d - dt.timedelta(days=k))
-            if t <= e["created_ts"] or f is None or st is None:
+            probs = predict(e, k, model, stats) if t > e["created_ts"] else None
+            if probs is None:
                 continue
-            probs = bracket_probs(f, st[0], st[1], e["brackets"])
             for i, b in enumerate(e["brackets"]):
                 for side, token, p in (("YES", b["yes_token"], probs[i]), ("NO", b["no_token"], 1 - probs[i])):
                     if (i, side) in held:
@@ -89,21 +107,24 @@ def splits(events: list[dict]) -> dict:
             "test": [d for d in dates if d >= b]}
 
 
-def _window(events, stats, margin, dates):
-    return run(events, margin, start=dates[0], end=dates[-1] + dt.timedelta(days=1), stats=stats) if dates else None
+def _window(events, stats, margin, dates, model="v1"):
+    return (run(events, margin, start=dates[0], end=dates[-1] + dt.timedelta(days=1), stats=stats, model=model)
+            if dates else None)
 
 
-def main(path: str = "data/events.jsonl", out: str = "results/backtest.json") -> dict:
+def main(path: str = "data/events.jsonl", out: str | None = None, model: str = "v1") -> dict:
+    out = out or ("results/backtest.json" if model == "v1" else f"results/backtest_{model}.json")
     events = usable([json.loads(l) for l in open(path)])
-    stats = ErrorStats(events)
+    stats = make_stats(events, model)
     sp = splits(events)
-    train = {m: _window(events, stats, m, sp["train"])["metrics"] for m in MARGINS}
+    train = {m: _window(events, stats, m, sp["train"], model)["metrics"] for m in MARGINS}
     best = max(MARGINS, key=lambda m: train[m]["pnl"])
-    res = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "n_events": len(events),
+    res = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "model": model,
+           "n_events": len(events),
            "windows": {k: [str(v[0]), str(v[-1])] for k, v in sp.items()}, "train_by_margin": {str(m): train[m]
            for m in MARGINS}, "chosen_margin": best,
-           "validation": _window(events, stats, best, sp["validation"])["metrics"]}
-    test = _window(events, stats, best, sp["test"])
+           "validation": _window(events, stats, best, sp["validation"], model)["metrics"]}
+    test = _window(events, stats, best, sp["test"], model)
     res["test"] = test["metrics"]
     res["test_trades"] = test["trades"]
     months = sorted({e["date"][:7] for e in events})
@@ -111,9 +132,9 @@ def main(path: str = "data/events.jsonl", out: str = "results/backtest.json") ->
     for i, mo in enumerate(months[1:], 1):
         prior = [d for d in sorted({_d(e) for e in events}) if d.isoformat()[:7] < mo]
         cur = [d for d in sorted({_d(e) for e in events}) if d.isoformat()[:7] == mo]
-        pm = {m: _window(events, stats, m, prior)["metrics"]["pnl"] for m in MARGINS}
+        pm = {m: _window(events, stats, m, prior, model)["metrics"]["pnl"] for m in MARGINS}
         m = max(MARGINS, key=pm.get)
-        folds.append({"month": mo, "margin": m, **{k: v for k, v in _window(events, stats, m, cur)["metrics"].items()
+        folds.append({"month": mo, "margin": m, **{k: v for k, v in _window(events, stats, m, cur, model)["metrics"].items()
                                                    if not k.startswith("by_")}})
     res["walk_forward"] = folds
     os.makedirs(os.path.dirname(out), exist_ok=True)

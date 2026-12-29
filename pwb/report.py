@@ -4,44 +4,47 @@ from __future__ import annotations
 import datetime as dt
 import json
 
-from .backtest import splits, usable
+from .backtest import make_stats, predict, splits, usable
 from .forecasts import DECISION_DAYS, decision_ts, lead_for_decision
-from .model import ErrorStats, brier, bracket_probs, calibration
+from .model import brier, calibration
 from .trades import ref_price
 
 
-def compare(events, start=None, end=None, ks=DECISION_DAYS) -> dict:
-    """Brier score of the model vs the market (last traded YES prices, normalised to sum 1) at each decision time,
-    on events where every bracket has traded before the decision."""
+def compare(events, start=None, end=None, ks=DECISION_DAYS, models=("v1",)) -> dict:
+    """Brier score of each model and of the market (last traded YES prices, normalised to sum 1) at each decision
+    time, on events where every bracket has traded before the decision and every model has a prediction."""
     events = usable(events)
-    stats = ErrorStats(events)
-    rows = {}
-    mkt_pairs, mdl_pairs = [], []
+    stats = {m: make_stats(events, m) for m in models}
+    rows, mkt_pairs, mdl_pairs = {}, [], {m: [] for m in models}
     for e in events:
         d = dt.date.fromisoformat(e["date"])
         if (start and d < start) or (end and d >= end):
             continue
         for k in ks:
             t, lead = decision_ts(d, k, e["meta"]["tz"]), lead_for_decision(k)
-            f, st = e["forecasts"].get(str(lead)), stats.stats(e["city"], lead, before=d - dt.timedelta(days=k))
             refs = [ref_price(b["trades"], b["yes_token"], t) for b in e["brackets"]]
-            if t <= e["created_ts"] or f is None or st is None or None in refs or sum(refs) <= 0:
+            if t <= e["created_ts"] or None in refs or sum(refs) <= 0:
+                continue
+            preds = {m: predict(e, k, m, stats[m]) for m in models}
+            if any(p is None for p in preds.values()):
                 continue
             mkt = [r / sum(refs) for r in refs]
-            mdl = bracket_probs(f, st[0], st[1], e["brackets"])
             w = e["winner_idx"]
-            r = rows.setdefault(str(lead), {"n": 0, "brier_market": 0.0, "brier_model": 0.0})
+            r = rows.setdefault(str(lead), {"n": 0, "brier_market": 0.0, **{f"brier_{m}": 0.0 for m in models}})
             r["n"] += 1
             r["brier_market"] += brier(mkt, w)
-            r["brier_model"] += brier(mdl, w)
+            for m, p in preds.items():
+                r[f"brier_{m}"] += brier(p, w)
             if k == 1:
-                mkt_pairs += [(refs[i], i == w) for i in range(len(refs))]
-                mdl_pairs += [(mdl[i], i == w) for i in range(len(mdl))]
+                mkt_pairs += [(mkt[i], i == w) for i in range(len(mkt))]
+                for m, p in preds.items():
+                    mdl_pairs[m] += [(p[i], i == w) for i in range(len(p))]
     for r in rows.values():
-        r["brier_market"] /= r["n"]
-        r["brier_model"] /= r["n"]
+        for key in r:
+            if key.startswith("brier_"):
+                r[key] /= r["n"]
     return {"by_lead": dict(sorted(rows.items())), "market_calibration": calibration(mkt_pairs),
-            "model_calibration": calibration(mdl_pairs)}
+            **{f"{m}_calibration": calibration(v) for m, v in mdl_pairs.items()}}
 
 
 def _f(x, nd=2):
@@ -56,33 +59,9 @@ def _mtable(rows: dict) -> list[str]:
     return out
 
 
-def main(events_path="data/events.jsonl"):
-    events = usable([json.loads(l) for l in open(events_path)])
-    col = json.load(open("results/collection_summary.json"))
-    bt = json.load(open("results/backtest.json"))
-    sp = splits(events)
-    cmp_all = compare(events)
-    cmp_test = compare(events, start=sp["test"][0], end=sp["test"][-1] + dt.timedelta(days=1))
-    json.dump({"all": cmp_all, "test": cmp_test}, open("results/calibration.json", "w"), indent=1)
-    L = ["# Research: Polymarket daily-temperature markets", "",
-         f"Generated {bt['generated']} from `results/collection_summary.json`, `results/backtest.json` and "
-         "`results/calibration.json`. Real data only.", "", "## Data", "",
-         f"Cities: {', '.join(col['cities'])}. Usable events: {bt['n_events']}. Counts: `{json.dumps(col['counts'])}`.",
-         "", f"Resolution check (recomputed bracket from archived METARs vs Polymarket's result): "
-         f"`{json.dumps(col['resolution_check'])}`.", "",
-         "## Is the model better than the market? (Brier score, lower is better)", "",
-         "| lead (days) | events | market (all) | model (all) | market (test) | model (test) |", "|---|---|---|---|---|---|"]
-    for lead, r in cmp_all["by_lead"].items():
-        t = cmp_test["by_lead"].get(lead, {})
-        L.append(f"| {lead} | {r['n']} | {_f(r['brier_market'], 4)} | {_f(r['brier_model'], 4)} | "
-                 f"{_f(t.get('brier_market'), 4)} | {_f(t.get('brier_model'), 4)} |")
-    L += ["", "Lead 3 = decision at noon two days before, lead 2 = the day before, lead 1 = noon on the day.", "",
-          "## Market calibration (last YES price before noon the day before vs outcome)", "",
-          "| price bin | n | mean price | won |", "|---|---|---|---|"]
-    L += [f"| {r['bin_lo']:.1f}–{r['bin_hi']:.1f} | {r['n']} | {r['mean_p']:.3f} | {r['freq']:.3f} |"
-          for r in cmp_all["market_calibration"]]
-    L += ["", "## Backtest", "", f"Windows: `{json.dumps(bt['windows'])}`. Margin chosen on train: "
-          f"**{bt['chosen_margin']}**. Stake $10 per position, taker fills only, fees included.", "", "Train by margin:", ""]
+def _bt_section(bt: dict, name: str) -> list[str]:
+    L = [f"### {name}", "", f"Windows: `{json.dumps(bt['windows'])}`. Margin chosen on train: **{bt['chosen_margin']}**. "
+         "Stake $10 per position, limit-order taker fills only, fees included.", "", "Train by margin:", ""]
     L += _mtable({f"margin {m}": v for m, v in bt["train_by_margin"].items()})
     L += ["", "Chosen margin, out of sample:", ""] + _mtable({"validation": bt["validation"], "test": bt["test"]})
     L += ["", "Test window by city:", ""] + _mtable(bt["test"]["by_city"])
@@ -91,15 +70,64 @@ def main(events_path="data/events.jsonl"):
           "|---|---|---|---|---|"]
     L += [f"| {f['month']} | {f['margin']} | {f['n_trades']} | {_f(f['pnl'])} | {_f(f['roi'], 3)} |"
           for f in bt["walk_forward"]]
+    return L + [""]
+
+
+def _verdict(bt: dict, cmp_val: dict, cmp_test: dict, model: str) -> str:
+    beats = all(r[f"brier_{model}"] < r["brier_market"] for c in (cmp_val, cmp_test) for r in c["by_lead"].values())
     pos = [f for f in bt["walk_forward"] if f["n_trades"]]
     wins = sum(f["pnl"] > 0 for f in pos)
-    t = bt["test"]
-    edge = t["pnl"] > 0 and bt["validation"]["pnl"] > 0 and pos and wins / len(pos) > 0.5
-    L += ["", "## Verdict", "",
-          (f"Test window: {t['n_trades']} trades, P&L {_f(t['pnl'])} $ on {_f(t['staked'])} $ staked "
-           f"(ROI {_f(t['roi'], 3)}); validation P&L {_f(bt['validation']['pnl'])} $; walk-forward positive in "
-           f"{wins} of {len(pos)} months with trades. ")
-          + ("By these rules the edge survives out of sample; next step is live paper trading." if edge else
-             "By these rules there is no demonstrated edge out of sample.")]
+    t, v = bt["test"], bt["validation"]
+    edge = beats and t["pnl"] > 0 and v["pnl"] > 0 and pos and wins / len(pos) > 0.5
+    return (f"**{model}**: beats the market's Brier at every lead on validation and test: {'yes' if beats else 'no'}. "
+            f"Test {t['n_trades']} trades, P&L {_f(t['pnl'])} $ on {_f(t['staked'])} $ (ROI {_f(t['roi'], 3)}); "
+            f"validation P&L {_f(v['pnl'])} $; walk-forward positive in {wins} of {len(pos)} months with trades. "
+            + ("Edge survives out of sample by these rules." if edge else "No demonstrated edge out of sample."))
+
+
+def main(events_path="data/events.jsonl"):
+    import os
+    events = usable([json.loads(l) for l in open(events_path)])
+    col = json.load(open("results/collection_summary.json"))
+    bts = {m: json.load(open(f)) for m, f in (("v1", "results/backtest.json"), ("v2", "results/backtest_v2.json"))
+           if os.path.exists(f)}
+    models = tuple(bts)
+    sp = splits(events)
+    win = lambda w: dict(start=sp[w][0], end=sp[w][-1] + dt.timedelta(days=1))
+    cmp_all = compare(events, models=models)
+    cmp_val = compare(events, models=models, **win("validation"))
+    cmp_test = compare(events, models=models, **win("test"))
+    json.dump({"all": cmp_all, "validation": cmp_val, "test": cmp_test}, open("results/calibration.json", "w"), indent=1)
+    gen = max(b["generated"] for b in bts.values())
+    L = ["# Research: Polymarket daily-temperature markets", "",
+         f"Generated {gen} from `results/collection_summary.json`, `results/backtest*.json` and "
+         "`results/calibration.json`. Real data only.", "",
+         "Models: **v1** = one forecast (Open-Meteo default) with per-city error stats; **v2** = inverse-MSE blend of "
+         "8 weather models plus, on the day, the observed max so far as a hard floor.", "", "## Data", "",
+         f"Cities: {', '.join(col['cities'])}. Usable events: {next(iter(bts.values()))['n_events']}. "
+         f"Counts: `{json.dumps(col['counts'])}`.", "",
+         f"Resolution check (recomputed bracket from archived observations vs Polymarket's result): "
+         f"`{json.dumps(col['resolution_check'])}`.", "",
+         "## Are the models better than the market? (Brier score, lower is better; same events for all)", "",
+         "| lead (days) | window | events | market | " + " | ".join(models) + " |",
+         "|---|---|---|---|" + "---|" * len(models)]
+    for wname, c in (("all", cmp_all), ("validation", cmp_val), ("test", cmp_test)):
+        for lead, r in c["by_lead"].items():
+            L.append(f"| {lead} | {wname} | {r['n']} | {_f(r['brier_market'], 4)} | "
+                     + " | ".join(_f(r[f'brier_{m}'], 4) for m in models) + " |")
+    L += ["", "Lead 3 = decision at noon two days before, lead 2 = the day before, lead 1 = noon on the day.", "",
+          "## Calibration (noon the day before: price or probability vs how often the bracket won)", "",
+          "| bin | market n | market mean | market won | " + " | ".join(f"{m} n | {m} mean | {m} won" for m in models)
+          + " |", "|---|---|---|---|" + "---|---|---|" * len(models)]
+    bins = {r["bin_lo"]: r for r in cmp_all["market_calibration"]}
+    mb = {m: {r["bin_lo"]: r for r in cmp_all[f"{m}_calibration"]} for m in models}
+    for lo in sorted(set(bins) | {k for v in mb.values() for k in v}):
+        cell = lambda r: f"{r['n']} | {r['mean_p']:.3f} | {r['freq']:.3f}" if r else "– | – | –"
+        L.append(f"| {lo:.1f}–{lo + 0.1:.1f} | {cell(bins.get(lo))} | " + " | ".join(cell(mb[m].get(lo)) for m in models)
+                 + " |")
+    L += ["", "## Backtests", ""]
+    for m in models:
+        L += _bt_section(bts[m], m)
+    L += ["## Verdict", ""] + [_verdict(bts[m], cmp_val, cmp_test, m) + "\n" for m in models]
     open("RESEARCH.md", "w").write("\n".join(L) + "\n")
-    print("\n".join(L[-3:]))
+    print("\n".join(L[-len(models) - 1:]))
