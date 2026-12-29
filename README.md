@@ -81,3 +81,11 @@ Cause: adverse selection; takers who hit our quotes were right far more often th
 traded price caught up in a median of 1 s (15-minute) and 2 s (hourly). Reacting within ~2 s would have been
 profitable; from 3 s on it was not. The window is at the resolution limit of the data and is a race against
 existing bots.
+
+## Tennis (2026-12-29)
+
+`python -m pwb tennis-collect && python -m pwb tennis-analyse` → `TENNIS.md`. 56,193 resolved ATP, WTA and ITF
+match-winner markets with every trade. An Elo rating built from earlier Polymarket results was far less accurate than
+the price an hour before the match on every tour (Brier ATP 0.248 vs 0.217, WTA 0.239 vs 0.214, ITF 0.225 vs 0.194),
+betting on Elo disagreements lost or was inconsistent out of sample, and favourites' prices were calibrated within a
+few points with no stable direction. No edge, including the thin ITF tournaments.
