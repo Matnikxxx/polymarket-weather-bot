@@ -94,3 +94,12 @@ def test_floor_far_above_mean_puts_mass_on_its_bracket():
     b = paris()
     p = bracket_probs(5.0, 0.0, 0.5, b, floor_c=14.2)
     assert p[[x.label for x in b].index("14°C")] == pytest.approx(1)
+
+
+def test_sparse_model_does_not_shrink_the_error_sample():
+    from pwb.model import Blend
+    ev = blend_events(60)
+    for i, e in enumerate(ev):                      # model "rare" exists on only the last 32 days, and is poor
+        e["fc_models"]["rare"] = {"1": e["obs_max_c"] + (2.0 if i % 2 else -2.0) if i >= 28 else None}
+    f, bias, sigma, n = Blend(ev).stats("x", 1, dt.date(2026, 3, 1), {"good": 12.0, "bad": 20.0, "rare": 12.0})
+    assert n == 59 and sigma < 1.0

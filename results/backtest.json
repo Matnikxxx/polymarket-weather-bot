@@ -1,5 +1,6 @@
 {
- "generated": "2026-12-29T10:10:18+00:00",
+ "generated": "2026-12-29T11:01:33+00:00",
+ "model": "v1",
  "n_events": 2135,
  "windows": {
   "train": [

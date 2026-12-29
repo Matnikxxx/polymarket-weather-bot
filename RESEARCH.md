@@ -1,41 +1,51 @@
 # Research: Polymarket daily-temperature markets
 
-Generated 2026-12-29T10:10:18+00:00 from `results/collection_summary.json`, `results/backtest.json` and `results/calibration.json`. Real data only.
+Generated 2026-12-29T11:03:21+00:00 from `results/collection_summary.json`, `results/backtest*.json` and `results/calibration.json`. Real data only.
+
+Models: **v1** = one forecast (Open-Meteo default) with per-city error stats; **v2** = inverse-MSE blend of 8 weather models plus, on the day, the observed max so far as a hard floor.
 
 ## Data
 
 Cities: seoul, hong-kong, london, shanghai, nyc, paris, wellington, tokyo. Usable events: 2135. Counts: `{"ok": 2135, "no_trades": 8, "no_station": 284}`.
 
-Resolution check (recomputed bracket from archived METARs vs Polymarket's result): `{"wunderground": {"match": 1219, "mismatch": 26, "mismatch_rate": 0.0209}, "metar": {"match": 465, "mismatch": 4, "mismatch_rate": 0.0085}, "noaa": {"match": 420, "mismatch": 1, "mismatch_rate": 0.0024}}`.
+Resolution check (recomputed bracket from archived observations vs Polymarket's result): `{"wunderground": {"match": 1219, "mismatch": 26, "mismatch_rate": 0.0209}, "metar": {"match": 465, "mismatch": 4, "mismatch_rate": 0.0085}, "noaa": {"match": 420, "mismatch": 1, "mismatch_rate": 0.0024}}`.
 
-## Is the model better than the market? (Brier score, lower is better)
+## Are the models better than the market? (Brier score, lower is better; same events for all)
 
-| lead (days) | events | market (all) | model (all) | market (test) | model (test) |
+| lead (days) | window | events | market | v1 | v2 |
 |---|---|---|---|---|---|
-| 1 | 729 | 0.5221 | 0.7914 | 0.4136 | 0.8262 |
-| 2 | 521 | 0.6958 | 0.8245 | 0.6105 | 0.8122 |
-| 3 | 196 | 0.7048 | 0.7954 | 0.4747 | 0.8492 |
+| 1 | all | 729 | 0.5221 | 0.7914 | 0.7017 |
+| 2 | all | 521 | 0.6958 | 0.8245 | 0.7632 |
+| 3 | all | 196 | 0.7048 | 0.7954 | 0.7691 |
+| 1 | validation | 108 | 0.5040 | 0.7452 | 0.6910 |
+| 2 | validation | 47 | 0.6734 | 0.7969 | 0.7570 |
+| 3 | validation | 5 | 0.6054 | 0.8090 | 0.7580 |
+| 1 | test | 62 | 0.4136 | 0.8262 | 0.6929 |
+| 2 | test | 23 | 0.6105 | 0.8122 | 0.7691 |
+| 3 | test | 4 | 0.4747 | 0.8492 | 0.7512 |
 
 Lead 3 = decision at noon two days before, lead 2 = the day before, lead 1 = noon on the day.
 
-## Market calibration (last YES price before noon the day before vs outcome)
+## Calibration (noon the day before: price or probability vs how often the bracket won)
 
-| price bin | n | mean price | won |
-|---|---|---|---|
-| 0.0–0.1 | 3935 | 0.017 | 0.011 |
-| 0.1–0.2 | 618 | 0.145 | 0.139 |
-| 0.2–0.3 | 497 | 0.247 | 0.229 |
-| 0.3–0.4 | 450 | 0.345 | 0.353 |
-| 0.4–0.5 | 181 | 0.432 | 0.475 |
-| 0.5–0.6 | 22 | 0.531 | 0.591 |
-| 0.6–0.7 | 13 | 0.637 | 0.538 |
-| 0.7–0.8 | 6 | 0.732 | 0.833 |
-| 0.8–0.9 | 3 | 0.831 | 0.333 |
-| 0.9–1.0 | 6 | 0.955 | 1.000 |
+| bin | market n | market mean | market won | v1 n | v1 mean | v1 won | v2 n | v2 mean | v2 won |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.0–0.1 | 3992 | 0.017 | 0.012 | 3476 | 0.028 | 0.026 | 3682 | 0.019 | 0.016 |
+| 0.1–0.2 | 628 | 0.149 | 0.153 | 1530 | 0.148 | 0.154 | 935 | 0.151 | 0.143 |
+| 0.2–0.3 | 517 | 0.251 | 0.242 | 605 | 0.241 | 0.264 | 856 | 0.250 | 0.272 |
+| 0.3–0.4 | 428 | 0.345 | 0.376 | 85 | 0.343 | 0.282 | 227 | 0.332 | 0.344 |
+| 0.4–0.5 | 124 | 0.434 | 0.508 | 14 | 0.444 | 0.143 | 16 | 0.442 | 0.375 |
+| 0.5–0.6 | 16 | 0.538 | 0.625 | 8 | 0.562 | 0.250 | 3 | 0.522 | 0.333 |
+| 0.6–0.7 | 15 | 0.643 | 0.600 | 3 | 0.650 | 0.333 | 2 | 0.660 | 0.000 |
+| 0.7–0.8 | 3 | 0.763 | 0.667 | 1 | 0.704 | 0.000 | 5 | 0.757 | 1.000 |
+| 0.8–0.9 | 3 | 0.858 | 0.667 | 4 | 0.858 | 0.750 | 2 | 0.866 | 0.500 |
+| 0.9–1.0 | 5 | 0.949 | 1.000 | 5 | 0.969 | 0.600 | 3 | 0.990 | 1.000 |
 
-## Backtest
+## Backtests
 
-Windows: `{"train": ["2025-12-30", "2026-07-24"], "validation": ["2026-07-25", "2026-10-10"], "test": ["2026-10-11", "2026-12-28"]}`. Margin chosen on train: **0.03**. Stake $10 per position, taker fills only, fees included.
+### v1
+
+Windows: `{"train": ["2025-12-30", "2026-07-24"], "validation": ["2026-07-25", "2026-10-10"], "test": ["2026-10-11", "2026-12-28"]}`. Margin chosen on train: **0.03**. Stake $10 per position, limit-order taker fills only, fees included.
 
 Train by margin:
 
@@ -90,6 +100,66 @@ Walk-forward (margin chosen on all prior months):
 | 2026-11 | 0.03 | 759 | -162.27 | -0.033 |
 | 2026-12 | 0.03 | 720 | 585.93 | 0.132 |
 
+### v2
+
+Windows: `{"train": ["2025-12-30", "2026-07-24"], "validation": ["2026-07-25", "2026-10-10"], "test": ["2026-10-11", "2026-12-28"]}`. Margin chosen on train: **0.12**. Stake $10 per position, limit-order taker fills only, fees included.
+
+Train by margin:
+
+| | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
+|---|---|---|---|---|---|---|---|
+| margin 0.03 | 4035 | 28862.74 | 165.01 | -1811.83 | -0.063 | 0.362 | 2067 |
+| margin 0.05 | 3381 | 24825.63 | 147.43 | -1033.06 | -0.042 | 0.348 | 1455 |
+| margin 0.08 | 2627 | 19936.09 | 122.99 | -1231.79 | -0.062 | 0.333 | 933 |
+| margin 0.12 | 1839 | 14684.73 | 93.61 | -736.77 | -0.050 | 0.324 | 492 |
+
+Chosen margin, out of sample:
+
+| | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
+|---|---|---|---|---|---|---|---|
+| validation | 1214 | 9099.80 | 57.14 | -662.25 | -0.073 | 0.324 | 487 |
+| test | 1272 | 8417.60 | 44.93 | -346.15 | -0.041 | 0.292 | 965 |
+
+Test window by city:
+
+| | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
+|---|---|---|---|---|---|---|---|
+| london | 203 | 1283.36 | 6.89 | 91.12 | 0.071 | 0.251 | – |
+| nyc | 166 | 1141.81 | 5.48 | -405.02 | -0.355 | 0.289 | – |
+| paris | 187 | 1263.38 | 6.39 | -207.75 | -0.164 | 0.305 | – |
+| seoul | 216 | 1460.11 | 7.73 | 159.63 | 0.109 | 0.282 | – |
+| shanghai | 206 | 1284.65 | 7.46 | -164.82 | -0.128 | 0.238 | – |
+| tokyo | 157 | 1054.02 | 5.52 | 226.43 | 0.215 | 0.363 | – |
+| wellington | 137 | 930.27 | 5.47 | -45.73 | -0.049 | 0.350 | – |
+
+Test window by decision day (k = days before the target date):
+
+| | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |
+|---|---|---|---|---|---|---|---|
+| 0 | 667 | 4370.39 | 27.09 | -116.65 | -0.027 | 0.198 | – |
+| 1 | 464 | 3110.71 | 14.18 | -40.22 | -0.013 | 0.412 | – |
+| 2 | 141 | 936.50 | 3.66 | -189.29 | -0.202 | 0.340 | – |
+
+Walk-forward (margin chosen on all prior months):
+
+| month | margin | trades | P&L $ | ROI |
+|---|---|---|---|---|
+| 2026-01 | 0.03 | 0 | 0 | – |
+| 2026-02 | 0.03 | 0 | 0 | – |
+| 2026-03 | 0.03 | 344 | -501.86 | -0.207 |
+| 2026-04 | 0.12 | 424 | -614.49 | -0.180 |
+| 2026-05 | 0.12 | 453 | -403.77 | -0.111 |
+| 2026-06 | 0.12 | 431 | -276.59 | -0.080 |
+| 2026-07 | 0.12 | 486 | 544.97 | 0.142 |
+| 2026-08 | 0.12 | 472 | -772.71 | -0.208 |
+| 2026-09 | 0.12 | 490 | -217.71 | -0.062 |
+| 2026-10 | 0.12 | 483 | -4.92 | -0.002 |
+| 2026-11 | 0.12 | 475 | -439.96 | -0.131 |
+| 2026-12 | 0.12 | 469 | 9.10 | 0.003 |
+
 ## Verdict
 
-Test window: 2082 trades, P&L 518.21 $ on 12959.49 $ staked (ROI 0.040); validation P&L -1127.17 $; walk-forward positive in 2 of 10 months with trades. By these rules there is no demonstrated edge out of sample.
+**v1**: beats the market's Brier at every lead on validation and test: no. Test 2082 trades, P&L 518.21 $ on 12959.49 $ (ROI 0.040); validation P&L -1127.17 $; walk-forward positive in 2 of 10 months with trades. No demonstrated edge out of sample.
+
+**v2**: beats the market's Brier at every lead on validation and test: no. Test 1272 trades, P&L -346.15 $ on 8417.60 $ (ROI -0.041); validation P&L -662.25 $; walk-forward positive in 2 of 10 months with trades. No demonstrated edge out of sample.
+

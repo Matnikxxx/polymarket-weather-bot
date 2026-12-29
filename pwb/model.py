@@ -71,12 +71,13 @@ class Blend:
         if w.sum() == 0:
             return None
         forecast = float(np.dot(w, np.nan_to_num(now)) / w.sum())
-        # past blends with today's weights, over the same models (only rows where every weighted model exists)
-        use = w > 0
-        ok = ~np.isnan(F[:, use]).any(axis=1)
+        # past blends with today's weights, renormalised over the models each past day actually has
+        W = np.where(np.isnan(F), 0.0, w)
+        tot = W.sum(axis=1)
+        ok = tot > 0
         if ok.sum() < MIN_N:
             return None
-        past = F[ok][:, use] @ w[use] / w[use].sum()
+        past = (W[ok] * np.nan_to_num(F[ok])).sum(axis=1) / tot[ok]
         res = obs[ok] - past
         return forecast, float(res.mean()), max(float(res.std(ddof=1)), SIGMA_FLOOR), int(ok.sum())
 
