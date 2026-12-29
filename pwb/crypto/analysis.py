@@ -104,7 +104,10 @@ def brier(points):
 def main(path="data/crypto/markets.jsonl", results="results", md="CRYPTO.md") -> dict:
     ms = [json.loads(l) for l in open(path) if l.strip()]
     dates = sorted({dt.date.fromisoformat(m["date"]) for m in ms})
-    px = prices.Series.load(dates[0] - dt.timedelta(1), dates[-1] + dt.timedelta(1))
+    px = prices.Series.load(dates[0] - dt.timedelta(1), dates[-1])
+    px_end = px.t0 + len(px.c)
+    ms = [m for m in ms if m["end_ts"] + 60 <= px_end]          # price file for the next day not published yet
+    dates = sorted({dt.date.fromisoformat(m["date"]) for m in ms})
     rc = resolution_check(ms, px)
     how = max(rc, key=lambda k: rc[k]["rate"] or 0)
     a, b = dates[len(dates) // 2], dates[len(dates) * 3 // 4]

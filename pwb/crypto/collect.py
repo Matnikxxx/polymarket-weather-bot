@@ -62,6 +62,6 @@ def run(client, since: dt.date, until: dt.date, series=("1h", "15m"), out="data/
             if i % 500 == 0:
                 f.flush()
                 log.info("%d / %d", i, len(todo))
-    for i in range((until - since).days + 3):                # prices for every day touched, plus a day of lookback
+    for i in range((until - since).days + 2):                # prices for every day touched, plus a day of lookback
         prices.load_day(since - dt.timedelta(1) + dt.timedelta(i))
     return {"fetched": len(todo) - failed, "failed_will_retry": failed}

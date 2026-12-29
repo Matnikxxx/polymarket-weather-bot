@@ -59,3 +59,11 @@ The cheap-YES pattern is being tested on new markets with fixed rules (`PAPER_RU
 every few days: it records the $10 paper bets the rule would make at the live best ask, settles finished ones from
 Polymarket's resolution, appends to `paper/ledger.jsonl` and rewrites `PAPER.md`. No orders are placed. Verdict
 after 3 months and 150 settled bets.
+
+## BTC Up/Down vs Binance (2026-12-29)
+
+`python -m pwb crypto-collect && python -m pwb crypto-analyse` → `CRYPTO.md`. 10,670 hourly and 15-minute markets
+(Oct–Dec 2026) with every trade, against Binance 1-second prices (which reproduce Polymarket's result in 98.7% of
+markets). Polymarket's price is as accurate as a fair value computed from Binance second by second (Brier 0.158 vs
+0.160), and buying when it looked stale lost on 15-minute markets out of sample (test −4.7%) and was flat on hourly
+markets (test −0.2%). No edge for a trader without a speed advantage.
