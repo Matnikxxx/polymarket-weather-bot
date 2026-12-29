@@ -11,3 +11,6 @@ Open positions: 24. Settled: 0 (0 events). Staked on settled: $0.00. P&L: $0.00.
 | 1d | 0 | 0.00 | – |
 
 Verdict is due after 3 months and 150 settled positions (see PAPER_RULES.md).
+
+**Stopped 2026-12-29 at the owner's request**, before any position settled. The 24 recorded positions stay in the
+ledger unchanged; no verdict was reached on the cheap-YES hypothesis.
