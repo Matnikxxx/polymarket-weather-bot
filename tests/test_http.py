@@ -11,6 +11,10 @@ class FakeResp:
     def json(self):
         return self._p
 
+    @property
+    def text(self):
+        return self._p
+
 
 class FakeSession:
     def __init__(self, responses):
@@ -51,4 +55,12 @@ def test_404_raises_without_retry(tmp_path):
     s = FakeSession([FakeResp(404, {})])
     with pytest.raises(http.HttpError):
         http.Client(cache_dir=str(tmp_path), session=s).get_json("https://x")
+    assert len(s.calls) == 1
+
+
+def test_get_text_cached(tmp_path):
+    s = FakeSession([FakeResp(200, "a,b\n1,2\n")])
+    c = http.Client(cache_dir=str(tmp_path), session=s)
+    assert c.get_text("https://x/csv", {"q": 1}) == "a,b\n1,2\n"
+    assert c.get_text("https://x/csv", {"q": 1}) == "a,b\n1,2\n"
     assert len(s.calls) == 1

@@ -32,10 +32,16 @@ class Client:
         return os.path.join(self.cache_dir, key + ".json")
 
     def get_json(self, url: str, params: dict | None = None, cache: bool = True):
-        path = self._path(url, params)
+        return self._get(url, params, cache, text=False)
+
+    def get_text(self, url: str, params: dict | None = None, cache: bool = True) -> str:
+        return self._get(url, params, cache, text=True)
+
+    def _get(self, url, params, cache, text):
+        path = self._path(url, params) + (".txt" if text else "")
         if cache and os.path.exists(path):
             with open(path) as f:
-                return json.load(f)
+                return f.read() if text else json.load(f)
         for attempt in range(len(BACKOFF_S) + 1):
             wait = self.min_interval_s - (time.monotonic() - self._last)
             if wait > 0:
@@ -48,11 +54,11 @@ class Client:
             else:
                 status = r.status_code
                 if status == 200:
-                    data = r.json()
+                    data = r.text if text else r.json()
                     if cache:
                         tmp = path + ".tmp"
                         with open(tmp, "w") as f:
-                            json.dump(data, f)
+                            f.write(data) if text else json.dump(data, f)
                         os.replace(tmp, path)
                     return data
                 if status not in RETRY_STATUS:
