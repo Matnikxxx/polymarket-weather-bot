@@ -30,3 +30,10 @@ Design: `docs/superpowers/specs/2026-12-29-weather-markets-design.md`; plan:
 still clearly worse than the market (0.41–0.70), and its backtest lost on validation (−6.4%) and test (−5.5%),
 positive in 2 of 10 walk-forward months. No edge. One structural limit: the archive stores forecasts in 24-hour
 steps, so a noon same-day decision can only use a run from about a day earlier, while traders see that morning's runs.
+
+## Soccer vs Betfair Exchange (2026-12-29)
+
+`python -m pwb soccer-collect && python -m pwb soccer-analyse` → `SPORTS.md`. 2,472 games (EPL, La Liga,
+Bundesliga, Serie A, Ligue 1, Aug 2025 – Dec 2026) matched to Polymarket, 0 result mismatches. An hour before
+kickoff Polymarket is as accurate as Betfair's closing odds (Brier 0.5767 vs 0.5770), and at decision time its prices
+sit within about 1¢ of Betfair's (only 0.5% of gaps reach 3¢). The causal backtest found only 27 trades in total. No edge.

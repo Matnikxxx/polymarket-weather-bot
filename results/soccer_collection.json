@@ -1,0 +1,85 @@
+{
+ "generated": "2026-12-29T12:03:44+00:00",
+ "by_league": {
+  "epl": {
+   "fd_games": 550,
+   "pm_events": 550,
+   "matched": 550,
+   "stored": 550,
+   "result_mismatch": 0,
+   "with_bf_snap": 530
+  },
+  "lal": {
+   "fd_games": 552,
+   "pm_events": 553,
+   "matched": 526,
+   "stored": 526,
+   "result_mismatch": 0,
+   "with_bf_snap": 496
+  },
+  "bun": {
+   "fd_games": 432,
+   "pm_events": 433,
+   "matched": 429,
+   "stored": 429,
+   "result_mismatch": 0,
+   "with_bf_snap": 411
+  },
+  "sea": {
+   "fd_games": 540,
+   "pm_events": 539,
+   "matched": 538,
+   "stored": 538,
+   "result_mismatch": 0,
+   "with_bf_snap": 518
+  },
+  "fl1": {
+   "fd_games": 432,
+   "pm_events": 433,
+   "matched": 429,
+   "stored": 429,
+   "result_mismatch": 0,
+   "with_bf_snap": 410
+  }
+ },
+ "failed_will_retry": 0,
+ "unmatched_examples": {
+  "epl": [],
+  "lal": [
+   "Sevilla v Girona 1770563700",
+   "Getafe v Villarreal 1771082100",
+   "Vallecano v Ath Madrid 1771168500",
+   "Levante v Villarreal 1771441200",
+   "Vallecano v Oviedo 1772647200",
+   "Celta v Real Madrid 1772827200",
+   "Osasuna v Mallorca 1772888400",
+   "Getafe v Betis 1772982900",
+   "Santander v Villarreal 1786892400",
+   "Getafe v Santander 1787506200",
+   "Santander v Elche 1787936400",
+   "Vallecano v Santander 1788625800",
+   "Santander v Alaves 1789214400",
+   "Barcelona v Santander 1789587000",
+   "Celta v Santander 1789835400",
+   "Santander v Valencia 1791745200",
+   "Osasuna v Santander 1792324800",
+   "Santander v Espanol 1792851300",
+   "Santander v Real Madrid 1793546100",
+   "Malaga v Santander 1794056400"
+  ],
+  "bun": [
+   "St Pauli v RB Leipzig 1769542200",
+   "Werder Bremen v Hoffenheim 1769542200",
+   "Hamburg v Leverkusen 1772652600"
+  ],
+  "sea": [
+   "Atalanta v Pisa 1756061100",
+   "Lecce v Atalanta 1775480400"
+  ],
+  "fl1": [
+   "Paris SG v Strasbourg 1760726700",
+   "Nice v Lyon 1760799600",
+   "Rennes v Paris SG 1787510700"
+  ]
+ }
+}

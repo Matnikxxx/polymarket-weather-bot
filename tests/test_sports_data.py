@@ -68,3 +68,21 @@ def test_match_rejects_wrong_teams_at_same_time():
     ev = pm.parse_event(json.loads((FX / "pm_epl_cry_ars.json").read_text()))
     wrong = {**ev, "home": "Everton FC", "away": "Chelsea FC"}
     assert pm.match(games, [wrong]) == []
+
+
+@pytest.mark.parametrize("fd_name,pm_name", [("Wolves", "Wolverhampton Wanderers FC"), ("Espanol", "RCD Espanyol de Barcelona"),
+                                             ("Rennes", "Stade Rennais FC"), ("Hamburg", "Hamburger SV"),
+                                             ("Paris SG", "Paris Saint-Germain FC"), ("Man United", "Manchester United FC")])
+def test_team_aliases_match(fd_name, pm_name):
+    assert pm.sim(fd_name, pm_name) >= 0.9
+
+
+def test_exact_name_beats_partial_name():
+    assert pm.sim("Paris SG", "Paris Saint-Germain FC") > pm.sim("Paris SG", "Paris FC")
+    assert pm.sim("Paris FC", "Paris FC") > pm.sim("Paris FC", "Paris Saint-Germain FC")
+
+
+@pytest.mark.parametrize("fd_name,pm_name", [("M'gladbach", "Borussia Mönchengladbach"), ("Inter", "FC Internazionale Milano"),
+                                             ("Lyon", "Olympique Lyonnais"), ("Brest", "Stade Brestois 29")])
+def test_substring_names_still_match(fd_name, pm_name):
+    assert pm.sim(fd_name, pm_name) >= 0.6

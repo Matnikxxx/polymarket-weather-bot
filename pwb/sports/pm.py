@@ -11,7 +11,8 @@ GAMMA = "https://gamma-api.polymarket.com/events/keyset"
 DROP = {"fc", "afc", "cf", "sc", "ac", "ssc", "as", "ss", "us", "rc", "rcd", "ud", "cd", "sd", "sv", "vfb", "vfl", "tsg",
         "fsv", "bc", "club", "de", "calcio", "1899", "1846", "1848", "1907", "1909", "1910", "1913", "04", "05", "1"}
 ALIAS = {"man": "manchester", "utd": "united", "nott": "nottingham", "m": "", "ath": "atletico", "ein": "eintracht",
-         "sp": "sporting", "st": "saint", "psg": "paris saint germain", "sg": "saint germain", "mgladbach": "monchengladbach"}
+         "sp": "sporting", "st": "saint", "psg": "paris saint germain", "sg": "saint germain", "mgladbach": "monchengladbach",
+         "wolves": "wolverhampton", "espanol": "espanyol", "rennes": "rennais", "hamburg": "hamburger"}
 
 
 def norm(name: str) -> str:
@@ -24,8 +25,13 @@ def sim(a: str, b: str) -> float:
     a, b = norm(a), norm(b)
     if not a or not b:
         return 0.0
-    if a in b or b in a:
+    if a == b:
         return 1.0
+    wa, wb = set(a.split()), set(b.split())
+    if wa <= wb or wb <= wa:                     # one name is the other plus words ("Dortmund" / "Borussia Dortmund")
+        return 0.9 + 0.05 * len(wa & wb) / len(wa | wb)
+    if any(x in y for x in wa for y in wb if len(x) >= 4) or any(y in x for x in wa for y in wb if len(y) >= 4):
+        return 0.85                              # a word inside a word ("gladbach" / "monchengladbach")
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
