@@ -21,10 +21,19 @@ def decision_ts(date: dt.date, k: int, tz: str) -> int:
     return int(dt.datetime(d.year, d.month, d.day, DECISION_HOUR, tzinfo=ZoneInfo(tz)).timestamp())
 
 
-def forecast_max_c(client, lat: float, lon: float, tz: str, date: dt.date, lead: int) -> float | None:
+def forecast_max_series(client, lat: float, lon: float, tz: str, start: dt.date, end: dt.date,
+                        lead: int) -> dict[dt.date, float | None]:
+    """Daily max of the lead-`lead` hourly forecast for every local day in [start, end]; None for incomplete days."""
     var = f"temperature_2m_previous_day{lead}"
-    d = date.isoformat()
-    h = client.get_json(PREVIOUS_RUNS, {"latitude": lat, "longitude": lon, "hourly": var, "start_date": d,
-                                        "end_date": d, "timezone": tz})["hourly"]
-    vals = [v for t, v in zip(h["time"], h[var]) if t.startswith(d)]
-    return None if len(vals) < 23 or any(v is None for v in vals) else max(vals)   # 23-25 h on DST days
+    h = client.get_json(PREVIOUS_RUNS, {"latitude": lat, "longitude": lon, "hourly": var,
+                                        "start_date": start.isoformat(), "end_date": end.isoformat(),
+                                        "timezone": tz})["hourly"]
+    days: dict[dt.date, list] = {}
+    for t, v in zip(h["time"], h[var]):
+        days.setdefault(dt.date.fromisoformat(t[:10]), []).append(v)
+    return {d: (None if len(v) < 23 or any(x is None for x in v) else max(v))   # 23-25 h on DST days
+            for d, v in days.items() if start <= d <= end}
+
+
+def forecast_max_c(client, lat: float, lon: float, tz: str, date: dt.date, lead: int) -> float | None:
+    return forecast_max_series(client, lat, lon, tz, date, date, lead).get(date)

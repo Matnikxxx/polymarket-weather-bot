@@ -52,3 +52,17 @@ def test_round_half_up_negative_values():
     assert rounded_value(-8.5, "C") == -8
     assert rounded_value(-1.7, "C") == -2
     assert rounded_value(-22.5, "F") == -8       # exactly -8.5 °F
+
+
+def test_metar_range_end_is_inclusive():
+    from pwb.metar import fetch_metars_range
+
+    class C:
+        def get_text(self, url, params=None, cache=True):
+            self.p = params
+            return "station,valid,metar\nKLGA,2026-07-05 03:51,KLGA 050351Z 30/20 A3000\n"
+
+    c = C()
+    rows = fetch_metars_range(c, "KLGA", dt.date(2026, 7, 1), dt.date(2026, 7, 4))
+    assert (c.p["year2"], c.p["month2"], c.p["day2"]) == (2026, 7, 5)       # IEM's end day is exclusive
+    assert rows[0][0] == dt.datetime(2026, 7, 5, 3, 51, tzinfo=UTC)

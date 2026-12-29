@@ -48,7 +48,12 @@ def resolve_bracket(max_c: float, brackets, unit: str) -> int:
 
 
 def fetch_routine_metars(client, station: str, date: dt.date, tz: str) -> list[tuple[dt.datetime, str]]:
-    a, b = date - dt.timedelta(days=1), date + dt.timedelta(days=1)
+    return fetch_metars_range(client, station, date - dt.timedelta(days=1), date + dt.timedelta(days=1))
+
+
+def fetch_metars_range(client, station: str, a: dt.date, b: dt.date) -> list[tuple[dt.datetime, str]]:
+    """All METARs with UTC dates a..b inclusive."""
+    b = b + dt.timedelta(days=1)                 # IEM's end day is exclusive
     params = {"station": station, "data": "metar", "year1": a.year, "month1": a.month, "day1": a.day,
               "year2": b.year, "month2": b.month, "day2": b.day, "tz": "Etc/UTC", "format": "onlycomma"}
     # shortcut: IEM's report_type=3 drops off-hour routine METARs (e.g. Paris :30), so all reports are used and

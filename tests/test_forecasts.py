@@ -37,3 +37,16 @@ def test_null_hour_returns_none():
 def test_decision_ts_dst():
     want = int(dt.datetime(2026, 3, 8, 12, tzinfo=ZoneInfo("America/New_York")).timestamp())
     assert decision_ts(dt.date(2026, 3, 9), 1, "America/New_York") == want
+
+
+def test_forecast_series_groups_by_local_day():
+    from pwb.forecasts import forecast_max_series
+
+    class C:
+        def get_json(self, url, params=None, cache=True):
+            t = [f"2026-01-15T{h:02d}:00" for h in range(24)] + [f"2026-01-16T{h:02d}:00" for h in range(24)]
+            v = [1.0] * 24 + [2.0] * 23 + [None]
+            return {"hourly": {"time": t, params["hourly"]: v}}
+
+    s = forecast_max_series(C(), 0, 0, "UTC", dt.date(2026, 1, 15), dt.date(2026, 1, 16), lead=1)
+    assert s == {dt.date(2026, 1, 15): 1.0, dt.date(2026, 1, 16): None}

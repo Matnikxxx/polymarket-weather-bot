@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterator
 
-GAMMA = "https://gamma-api.polymarket.com/events"
+GAMMA = "https://gamma-api.polymarket.com/events/keyset"   # /events caps offset; keyset pages by cursor
 log = logging.getLogger(__name__)
 MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
                                        "september", "october", "november", "december"), 1)}
@@ -65,8 +65,9 @@ def _ts(s: str | None) -> int:
 def parse_event(raw: dict) -> Event | None:
     slug = raw.get("slug") or ""
     m = re.match(r"highest-temperature-in-(.+)-on-([a-z]+)-(\d{1,2})(?:-(\d{4}))?$", slug)
-    if not m or not raw.get("markets"):
-        log.info("skip %s: not a daily-temperature event", slug)
+    if not m or not raw.get("markets") or not all(mk.get("clobTokenIds") and mk.get("groupItemTitle")
+                                                  for mk in raw["markets"]):
+        log.debug("skip %s: not a daily-temperature event", slug)
         return None
     city, mon, day, year = m.groups()
     year = int(year) if year else dt.datetime.fromisoformat(raw["endDate"].replace("Z", "+00:00")).year
@@ -87,11 +88,10 @@ def parse_event(raw: dict) -> Event | None:
 
 
 def fetch_closed_events(client, tag_id: int = 103040, page: int = 100) -> Iterator[dict]:
-    offset = 0
+    params = {"tag_id": tag_id, "closed": "true", "limit": page}
     while True:
-        rows = client.get_json(GAMMA, {"tag_id": tag_id, "closed": "true", "order": "endDate", "ascending": "true",
-                                       "limit": page, "offset": offset})
-        if not rows:
+        d = client.get_json(GAMMA, params)
+        yield from d.get("events") or []
+        if not d.get("events") or not d.get("next_cursor"):
             return
-        yield from rows
-        offset += len(rows)
+        params = {"tag_id": tag_id, "closed": "true", "limit": page, "after_cursor": d["next_cursor"]}

@@ -51,3 +51,27 @@ def test_parse_event_austin():
 def test_parse_event_old_wunderground():
     e = parse_event(load("event_nyc_wu"))
     assert e.rule == "wunderground" and e.station == "KLGA" and e.date == dt.date(2025, 12, 30)
+
+
+def test_fetch_closed_events_uses_keyset_cursor():
+    from pwb.markets import fetch_closed_events
+
+    class C:
+        calls = []
+
+        def get_json(self, url, params=None, cache=True):
+            self.calls.append((url, dict(params)))
+            if "after_cursor" not in params:
+                return {"events": [{"slug": "a"}, {"slug": "b"}], "next_cursor": "k1"}
+            return {"events": [{"slug": "c"}], "next_cursor": None}
+
+    c = C()
+    assert [e["slug"] for e in fetch_closed_events(c)] == ["a", "b", "c"]
+    assert all(u.endswith("/events/keyset") and "offset" not in p for u, p in c.calls)
+    assert c.calls[1][1]["after_cursor"] == "k1"
+
+
+def test_event_with_missing_token_ids_is_skipped():
+    raw = load("event_paris_c")
+    del raw["markets"][3]["clobTokenIds"]
+    assert parse_event(raw) is None
