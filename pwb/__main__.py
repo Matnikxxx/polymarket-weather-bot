@@ -27,6 +27,11 @@ def main(argv=None):
     lc.add_argument("--workers", type=int, default=8)
     sub.add_parser("longshot-analyse")
     sub.add_parser("paper")
+    cc = sub.add_parser("crypto-collect")
+    cc.add_argument("--since", default="2026-10-01")
+    cc.add_argument("--until", default="2026-12-28")
+    cc.add_argument("--workers", type=int, default=8)
+    sub.add_parser("crypto-analyse")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -52,6 +57,13 @@ def main(argv=None):
     elif a.cmd == "longshot-analyse":
         from . import longshot
         longshot.main()
+    elif a.cmd == "crypto-collect":
+        from .crypto import collect as cc
+        print(json.dumps(cc.run(Client(min_interval_s=0.0), dt.date.fromisoformat(a.since),
+                                dt.date.fromisoformat(a.until), workers=a.workers), indent=1))
+    elif a.cmd == "crypto-analyse":
+        from .crypto import analysis as ca
+        ca.main()
     elif a.cmd == "paper":
         from . import paper
         res = paper.run(Client(min_interval_s=0.0))
