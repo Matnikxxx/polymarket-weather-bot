@@ -1,0 +1,220 @@
+{
+ "slug": "highest-temperature-in-austin-on-december-30-2026",
+ "title": "Highest temperature in Austin on December 30?",
+ "description": "This market will resolve to the temperature range that contains the highest temperature reported at Austin-Bergstrom International Airport (KAUS) on 30 Dec '26.\n\nThe qualifying value is the highest temperature reported in the hourly temperature remark of any routine (METAR) observation for Austin-Bergstrom International Airport (KAUS) on that date, in tenths of a degree Celsius as reported. A report whose line begins with SPECI is a special observation and does not count. Every other report is routine, including one issued off the nominal hour and one that carries no METAR or SPECI label.\n\nFor How to Read the METAR Report, see: https://polymarket-upload.s3.us-east-2.amazonaws.com/market_products/Weather/How+to+Read+the+METAR+Report.pdf\n\nThe hourly temperature remark is the group beginning with the letter T followed by exactly eight digits. After the T, one digit for sign (0 positive, 1 negative) and three for tenths of a degree Celsius give the temperature; the following four are the dew point and are not used. T01390133 is 13.9\u00b0C; T10171022 is \u22121.7\u00b0C.\n\nIf a routine observation does not carry the hourly temperature remark, the temperature group in the body of that observation governs for that observation, in whole degrees Celsius as reported. It appears as temperature and dew point separated by a slash, with M marking a negative value: 18/12 is 18\u00b0C; M11/M17 is \u221211\u00b0C. An observation that reports no temperature in either place is disregarded.\n\nEach market in this event states its range in whole degrees Fahrenheit. The qualifying value is converted using \u00b0F = \u00b0C \u00d7 9/5 + 32 and rounded to the nearest whole degree, with a value ending in exactly half rounded up to the next higher whole degree, and that whole Fahrenheit value determines which range contains it. For example, 18.3\u00b0C is 64.94\u00b0F and counts as 65\u00b0F; 17.8\u00b0C is 64.04\u00b0F and counts as 64\u00b0F; 19\u00b0C is 66.2\u00b0F and counts as 66\u00b0F; \u221222.5\u00b0C is exactly \u22128.5\u00b0F and counts as \u22128\u00b0F.\n\nAn observation counts if its time stamp, converted to the station's local time (including any daylight-saving shift in effect), falls on the observation date.\n\nThis market will resolve at the issuance of the first METAR observation for the station on the day following the observation date or by 11:59 PM ET on the day following the observation date, whichever comes first. Resolution is determined from the observations the resolution source shows for the observation date.\n\nIn the event that the Aviation Weather Center has published no routine observation reporting a temperature for the observation date by 11:59 PM ET on the day following the observation date, the Weather Underground Daily Observations table will be used as the resolution source. In the event that neither source has published data sufficient to determine a temperature for the observation date by 11:59 PM ET on the day following the observation date, this market will resolve to the lowest bracket.\n\nThe report the resolution source shows for a given observation time is the one that counts, whether or not it is marked as a correction (COR). Changes to observations within this market's timeframe will be considered until the first datapoint for the following date has been published, after which any alterations will not be considered. Where the first routine observation for the following date is published before that deadline, resolution is determined from a read taken after it. Where it is not, resolution is determined from a read taken at that deadline.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution. If no corrected value is published within that period, Polymarket will issue a Clarification to determine whether the originally published value may be eligible for resolution, or whether other action is required to preserve the orderly functioning of the Market.\n\nThe resolution source for this market will be the routine observations for Austin-Bergstrom International Airport (KAUS) published here:\nhttps://aviationweather.gov/api/data/metar?ids=KAUS&format=raw&date=2026-12-31T09:00:00Z&hours=30",
+ "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=KAUS&format=raw&date=2026-12-31T09:00:00Z&hours=30",
+ "endDate": "2026-12-30T12:00:00Z",
+ "startDate": "2026-12-28T06:57:12Z",
+ "closed": false,
+ "markets": [
+  {
+   "question": "Will the highest temperature in Austin be 59\u00b0F or below on December 30?",
+   "groupItemTitle": "59\u00b0F or below",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000000",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829754880\", \"1148642212586088525019327060525636485164676709061658669764907389061829754881\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "2736.57",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 60\u00b0F and 61\u00b0F on December 30?",
+   "groupItemTitle": "60\u00b0F to 61\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000100",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829755136\", \"1148642212586088525019327060525636485164676709061658669764907389061829755137\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.006\", \"0.994\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "2734.98",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 62\u00b0F and 63\u00b0F on December 30?",
+   "groupItemTitle": "62\u00b0F to 63\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000200",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829755392\", \"1148642212586088525019327060525636485164676709061658669764907389061829755393\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.0015\", \"0.9985\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "321.58",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 64\u00b0F and 65\u00b0F on December 30?",
+   "groupItemTitle": "64\u00b0F to 65\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000300",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829755648\", \"1148642212586088525019327060525636485164676709061658669764907389061829755649\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.005\", \"0.995\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "425.11109",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 66\u00b0F and 67\u00b0F on December 30?",
+   "groupItemTitle": "66\u00b0F to 67\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000400",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829755904\", \"1148642212586088525019327060525636485164676709061658669764907389061829755905\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.375\", \"0.625\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "2109.802058",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 68\u00b0F and 69\u00b0F on December 30?",
+   "groupItemTitle": "68\u00b0F to 69\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000500",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829756160\", \"1148642212586088525019327060525636485164676709061658669764907389061829756161\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.575\", \"0.425\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "4426.033393",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 70\u00b0F and 71\u00b0F on December 30?",
+   "groupItemTitle": "70\u00b0F to 71\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000600",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829756416\", \"1148642212586088525019327060525636485164676709061658669764907389061829756417\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.055\", \"0.945\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "1659.549184",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 72\u00b0F and 73\u00b0F on December 30?",
+   "groupItemTitle": "72\u00b0F to 73\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000700",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829756672\", \"1148642212586088525019327060525636485164676709061658669764907389061829756673\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.003\", \"0.997\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "389.570962",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 74\u00b0F and 75\u00b0F on December 30?",
+   "groupItemTitle": "74\u00b0F to 75\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000800",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829756928\", \"1148642212586088525019327060525636485164676709061658669764907389061829756929\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "313.98",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be between 76\u00b0F and 77\u00b0F on December 30?",
+   "groupItemTitle": "76\u00b0F to 77\u00b0F",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000900",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829757184\", \"1148642212586088525019327060525636485164676709061658669764907389061829757185\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "4119.39",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  },
+  {
+   "question": "Will the highest temperature in Austin be 78\u00b0F or higher on December 30?",
+   "groupItemTitle": "78\u00b0F or higher",
+   "conditionId": "0x028a1bc39940296db04cdf50ea5ed71ebb000b00000000000000000000000a00",
+   "clobTokenIds": "[\"1148642212586088525019327060525636485164676709061658669764907389061829757440\", \"1148642212586088525019327060525636485164676709061658669764907389061829757441\"]",
+   "outcomes": "[\"Yes\", \"No\"]",
+   "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+   "startDate": "2026-12-28T06:57:12Z",
+   "endDate": "2026-12-30T12:00:00Z",
+   "closed": false,
+   "volume": "2786.65",
+   "feeSchedule": {
+    "exponent": 1,
+    "rate": 0.01,
+    "takerOnly": true,
+    "rebateRate": 0.25
+   },
+   "feesEnabled": true
+  }
+ ]
+}
