@@ -78,12 +78,13 @@ def brier(rows):
             "polymarket": sum((x["ref"] - x["p1_won"]) ** 2 for x in rows) / n} if n else None
 
 
-def main(path="data/tennis/matches.jsonl", results="results", md="TENNIS.md") -> dict:
+def main(path="data/tennis/matches.jsonl", results="results", md="TENNIS.md", name="tennis",
+         title="Polymarket tennis vs Elo") -> dict:
     ms = [json.loads(l) for l in open(path) if l.strip()]
     rows = predictions(ms)
     res = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "matches": len(ms),
            "tours": {}}
-    for tour in ("atp", "wta", "itf"):
+    for tour in sorted({m["tour"] for m in ms}):
         tr = [x for x in rows if x["tour"] == tour]
         if len(tr) < 100:
             continue
@@ -97,19 +98,19 @@ def main(path="data/tennis/matches.jsonl", results="results", md="TENNIS.md") ->
             "brier_all": brier(tr), "brier_test": brier([x for x in tr if dt.date.fromisoformat(x["date"]) >= b]),
             "train_by_margin": train, "chosen_margin": best,
             "validation": run(tr, best, start=a, end=b)["metrics"], "test": run(tr, best, start=b)["metrics"]}
-    json.dump(res, open(f"{results}/tennis.json", "w"), indent=1)
-    write_md(res, md)
+    json.dump(res, open(f"{results}/{name}.json", "w"), indent=1)
+    write_md(res, md, title)
     return res
 
 
-def write_md(res, md):
+def write_md(res, md, title="Polymarket tennis vs Elo"):
     f = lambda x, n=3: "–" if x is None else f"{x:.{n}f}"
     row = lambda k, m: (f"| {k} | {m['n_trades']} | {f(m['staked'], 2)} | {f(m['fees'], 2)} | {f(m['pnl'], 2)} | "
                         f"{f(m['roi'])} | {f(m['win_rate'])} | {m.get('no_fill', '–')} |")
     hdr = ["| | trades | staked $ | fees $ | P&L $ | ROI | win rate | no fill |", "|---|---|---|---|---|---|---|---|"]
-    L = ["# Research: Polymarket tennis vs Elo", "",
+    L = [f"# Research: {title}", "",
          f"Generated {res['generated']}. {res['matches']} resolved match-winner markets. Elo (K = 250/(n+5)^0.4, "
-         "separate pools per tour, players identified by the names Polymarket uses) from results known before each "
+         "separate pools per tour or game, players or teams identified by the names Polymarket uses) from results known before each "
          f"decision; decision {LEAD_S // 3600} h before the scheduled start; both players need ≥ {MIN_MATCHES} "
          "earlier matches. Fills: taker trades until 5 min before the scheduled start, limit fixed at decision. "
          "Real data only.", ""]
