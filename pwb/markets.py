@@ -72,7 +72,9 @@ def parse_event(raw: dict) -> Event | None:
     city, mon, day, year = m.groups()
     year = int(year) if year else dt.datetime.fromisoformat(raw["endDate"].replace("Z", "+00:00")).year
     desc = raw.get("description") or ""
-    st = re.search(r"\(([A-Z]{4})\)", desc) or re.search(r"/([A-Z]{4})(?=[/?]|$)", raw.get("resolutionSource") or "")
+    src = raw.get("resolutionSource") or ""
+    st = (re.search(r"\(([A-Z]{4})\)", desc) or re.search(r"/([A-Z]{4})(?=[/?]|$)", src)
+          or re.search(r"[?&]site=([A-Za-z]{4})\b", src))          # NOAA timeseries era: ?site=eglc
     brackets, unit = [], "C"
     for mk in raw["markets"]:
         lo, hi, unit = parse_bracket(mk["groupItemTitle"])
@@ -82,8 +84,8 @@ def parse_event(raw: dict) -> Event | None:
         rate = (mk.get("feeSchedule") or {}).get("rate", 0.01)
         brackets.append(Bracket(mk["groupItemTitle"], lo, hi, mk["conditionId"], toks[0], toks[1], won, rate))
     brackets.sort(key=lambda b: b.lo_c)
-    return Event(slug, city, dt.date(year, MONTHS[mon], int(day)), st.group(1) if st else None, unit,
-                 "metar" if "METAR" in desc else "wunderground",
+    return Event(slug, city, dt.date(year, MONTHS[mon], int(day)), st.group(1).upper() if st else None, unit,
+                 "metar" if "METAR" in desc else "noaa" if "weather.gov" in src else "wunderground",
                  min(_ts(mk.get("startDate")) for mk in raw["markets"]), _ts(raw.get("endDate")), brackets)
 
 

@@ -75,3 +75,8 @@ def test_event_with_missing_token_ids_is_skipped():
     raw = load("event_paris_c")
     del raw["markets"][3]["clobTokenIds"]
     assert parse_event(raw) is None
+
+
+def test_parse_event_noaa_timeseries_era():
+    e = parse_event(load("event_london_noaa"))
+    assert e.station == "EGLC" and e.rule == "noaa" and e.unit == "C"
