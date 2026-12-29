@@ -33,6 +33,7 @@ def main(argv=None):
     cc.add_argument("--workers", type=int, default=8)
     sub.add_parser("crypto-analyse")
     sub.add_parser("mm-backtest")
+    sub.add_parser("latency")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
     a = ap.parse_args(argv)
@@ -65,6 +66,9 @@ def main(argv=None):
     elif a.cmd == "crypto-analyse":
         from .crypto import analysis as ca
         ca.main()
+    elif a.cmd == "latency":
+        from .crypto import lag
+        lag.main()
     elif a.cmd == "mm-backtest":
         from .crypto import mm
         mm.main()

@@ -74,3 +74,10 @@ markets (test −0.2%). No edge for a trader without a speed advantage.
 10,670 markets, counting only fills where a real taker traded strictly through our price, lost heavily out of sample
 (15-minute: −$29,871 on $382,727 traded in test; hourly: −$6,959 on $101,773), positive on 2–5 of 23 test days.
 Cause: adverse selection; takers who hit our quotes were right far more often than our fair value. No edge.
+
+## How fast Polymarket catches up (2026-12-29)
+
+`python -m pwb latency` → `LATENCY.md`. Over 41,355 sharp moves in the Binance-based fair value, Polymarket's
+traded price caught up in a median of 1 s (15-minute) and 2 s (hourly). Reacting within ~2 s would have been
+profitable; from 3 s on it was not. The window is at the resolution limit of the data and is a race against
+existing bots.
