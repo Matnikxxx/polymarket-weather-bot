@@ -16,7 +16,7 @@ LEAD_S = 3600
 REF_MAX_AGE_S = 12 * 3600
 MIN_MATCHES = 10
 MARGINS = (0.03, 0.05, 0.08, 0.12, 0.16)
-ELO_PARAMS = {"nba": {"k_fixed": 20, "home": 100}}   # standard NBA Elo; second-named team is home (wins 54%)
+ELO_PARAMS = {"nba": {"k_fixed": 20, "home": 100}, "cbb": {"k_fixed": 30, "home": 100}}  # standard Elo; second-named team is home (NBA wins 54%, CBB 69%)
 
 
 def _key(tour, name):

@@ -42,6 +42,8 @@ def main(argv=None):
     sub.add_parser("hok-paper")
     sub.add_parser("nba-collect")
     sub.add_parser("nba-analyse")
+    sub.add_parser("cbb-collect")
+    sub.add_parser("cbb-analyse")
     sub.add_parser("esports-analyse")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
@@ -87,6 +89,12 @@ def main(argv=None):
     elif a.cmd == "nba-analyse":
         from .tennis import analysis as tan
         tan.main("data/nba/matches.jsonl", md="NBA.md", name="nba", title="Polymarket NBA vs Elo")
+    elif a.cmd == "cbb-collect":
+        from .tennis import collect as tcol
+        print(json.dumps(tcol.run(Client(min_interval_s=0.0), ("cbb",), out="data/cbb/matches.jsonl"), indent=1))
+    elif a.cmd == "cbb-analyse":
+        from .tennis import analysis as tan
+        tan.main("data/cbb/matches.jsonl", md="CBB.md", name="cbb", title="Polymarket college basketball vs Elo")
     elif a.cmd == "hok-paper":
         from . import hok_paper
         print(json.dumps(hok_paper.run(Client(min_interval_s=0.0)), indent=1))

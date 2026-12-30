@@ -110,3 +110,10 @@ Paper only: no keys, no orders.
 median volume $1.66M) with every trade. Standard NBA Elo (K = 20, +100 for the home team, which is the second-named
 side) was far less accurate than the price an hour before tip-off (Brier 0.225 vs 0.202), and betting on its
 disagreements lost in every window (train −0.6%, validation −16.8%, test −10.6%). No edge.
+
+## College basketball (2026-12-30)
+
+`python -m pwb cbb-collect && python -m pwb cbb-analyse` → `CBB.md`. 9,335 resolved games (median volume $8.3k),
+Elo with K = 30 and +100 for the home (second-named) team, fixed before looking at results. Polymarket was far more
+accurate (Brier 0.176 vs 0.204) and betting on Elo's disagreements lost in every window (train −3.5% to −8.3% across
+margins, validation −17.7%, test −30.2%). No edge.
