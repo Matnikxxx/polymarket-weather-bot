@@ -117,3 +117,10 @@ disagreements lost in every window (train −0.6%, validation −16.8%, test −
 Elo with K = 30 and +100 for the home (second-named) team, fixed before looking at results. Polymarket was far more
 accurate (Brier 0.176 vs 0.204) and betting on Elo's disagreements lost in every window (train −3.5% to −8.3% across
 margins, validation −17.7%, test −30.2%). No edge.
+
+## NHL (2026-12-30)
+
+`python -m pwb nhl-collect && python -m pwb nhl-analyse` → `NHL.md`. 2,109 resolved games (median volume $372k),
+Elo with K = 8 and +50 for the home team, fixed before looking at results. Polymarket was more accurate (Brier 0.239
+vs 0.245). Betting only on large disagreements (≥ 12 points) passed the train/validation/test split, but on just 51
+out-of-sample trades, with every confidence interval including zero and smaller margins losing: weak, not an edge.

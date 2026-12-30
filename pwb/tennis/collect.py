@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 SERIES = {"atp": "10365", "wta": "10366", "itf": "11634"}
 ESPORTS = {"cs2": "10310", "lol": "10311", "dota2": "10309", "val": "10369", "mlbb": "10426", "codmw": "10427",
            "r6siege": "10432", "rl": "10433", "ow": "10430", "hok": "10434", "sc2": "10435"}
-NBA = {"nba": "10345", "cbb": "10470"}
+NBA = {"nba": "10345", "cbb": "10470", "nhl": "10346"}
 SERIES.update(ESPORTS)
 SERIES.update(NBA)  # esports match markets share the tennis structure: one "moneyline" market per event
 GAMMA = "https://gamma-api.polymarket.com/events/keyset"
