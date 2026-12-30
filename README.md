@@ -97,3 +97,9 @@ across 11 titles, same Elo method as tennis. Polymarket was more accurate than E
 Rainbow Six, Overwatch, Call of Duty and Mobile Legends, and betting on disagreements lost. The exception is Honor of
 Kings (Elo Brier 0.227 vs 0.236; +20% ROI over 177 small trades, CI barely above zero), which did not pass the
 validation window and sits in markets with a few hundred dollars of volume: a weak candidate, not an edge.
+
+## Honor of Kings paper test (started 2026-12-30)
+
+`python -m pwb hok-paper`, run hourly by GitHub Actions. Records the bets the pre-registered rule in
+`HOK_PAPER_RULES.md` would make at live prices, and settles them from Polymarket's results. Status: `HOK_PAPER.md`.
+Paper only: no keys, no orders.

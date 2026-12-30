@@ -39,6 +39,7 @@ def main(argv=None):
     tc.add_argument("--workers", type=int, default=8)
     sub.add_parser("tennis-analyse")
     sub.add_parser("esports-collect")
+    sub.add_parser("hok-paper")
     sub.add_parser("esports-analyse")
     sa = sub.add_parser("soccer-analyse")
     sa.add_argument("--tier", default="major", choices=["major", "minor"])
@@ -78,6 +79,9 @@ def main(argv=None):
     elif a.cmd == "tennis-analyse":
         from .tennis import analysis as tan
         tan.main()
+    elif a.cmd == "hok-paper":
+        from . import hok_paper
+        print(json.dumps(hok_paper.run(Client(min_interval_s=0.0)), indent=1))
     elif a.cmd == "esports-collect":
         from .tennis import collect as tcol
         print(json.dumps(tcol.run(Client(min_interval_s=0.0), tuple(tcol.ESPORTS), out="data/esports/matches.jsonl"),

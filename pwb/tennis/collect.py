@@ -50,10 +50,10 @@ def compact(trades, token1: str):
     return sorted(out)
 
 
-def events(client, series_id: str):
-    p = {"series_id": series_id, "closed": "true", "limit": 100}
+def events(client, series_id: str, closed: bool = True, cache: bool = True):
+    p = {"series_id": series_id, "closed": "true" if closed else "false", "limit": 100}
     while True:
-        d = client.get_json(GAMMA, p)
+        d = client.get_json(GAMMA, p, cache=cache)
         yield from d.get("events") or []
         if not d.get("next_cursor") or not d.get("events"):
             return
