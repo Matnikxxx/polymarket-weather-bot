@@ -16,6 +16,7 @@ LEAD_S = 3600
 REF_MAX_AGE_S = 12 * 3600
 MIN_MATCHES = 10
 MARGINS = (0.03, 0.05, 0.08, 0.12, 0.16)
+ELO_PARAMS = {"nba": {"k_fixed": 20, "home": 100}}   # standard NBA Elo; second-named team is home (wins 54%)
 
 
 def _key(tour, name):
@@ -26,14 +27,17 @@ def predictions(ms, lead_s: int = LEAD_S, min_matches: int = MIN_MATCHES):
     """One row per match that has both players rated and a fresh pre-match price at t = start - lead_s."""
     known = sorted(ms, key=lambda m: (m["trades"][-1][0] + 60) if m["trades"] else m["start_ts"] + 12 * 3600)
     known_ts = [(m["trades"][-1][0] + 60) if m["trades"] else m["start_ts"] + 12 * 3600 for m in known]
-    r, k, out = Ratings(), 0, []
+    pools = {}
+    k, out = 0, []
+    R = lambda tour: pools.setdefault(tour, Ratings(**ELO_PARAMS.get(tour, {})))
     for m in sorted(ms, key=lambda m: m["start_ts"]):
         t = m["start_ts"] - lead_s
         while k < len(known) and known_ts[k] <= t:
             x = known[k]
-            r.update(_key(x["tour"], x["p1"]), _key(x["tour"], x["p2"]), x["p1_won"])
+            R(x["tour"]).update(_key(x["tour"], x["p1"]), _key(x["tour"], x["p2"]), x["p1_won"])
             k += 1
         a, b = _key(m["tour"], m["p1"]), _key(m["tour"], m["p2"])
+        r = R(m["tour"])
         if r.n[a] < min_matches or r.n[b] < min_matches:
             continue
         tss = [x[0] for x in m["trades"]]

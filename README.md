@@ -103,3 +103,10 @@ validation window and sits in markets with a few hundred dollars of volume: a we
 `python -m pwb hok-paper`, run hourly by GitHub Actions. Records the bets the pre-registered rule in
 `HOK_PAPER_RULES.md` would make at live prices, and settles them from Polymarket's results. Status: `HOK_PAPER.md`.
 Paper only: no keys, no orders.
+
+## NBA (2026-12-30)
+
+`python -m pwb nba-collect && python -m pwb nba-analyse` → `NBA.md`. 1,942 resolved NBA games (Oct 2025 – Dec 2026,
+median volume $1.66M) with every trade. Standard NBA Elo (K = 20, +100 for the home team, which is the second-named
+side) was far less accurate than the price an hour before tip-off (Brier 0.225 vs 0.202), and betting on its
+disagreements lost in every window (train −0.6%, validation −16.8%, test −10.6%). No edge.

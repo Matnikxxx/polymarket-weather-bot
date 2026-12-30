@@ -77,3 +77,10 @@ def test_backtest_fills_before_start_and_settles():
     assert r["metrics"]["n_trades"] == 1
     x = r["trades"][0]
     assert x["side"] == "P1" and x["price"] == 0.52 and x["pnl"] == pytest.approx(10 / 0.52 - 10)
+
+
+def test_fixed_k_and_home_advantage():
+    r = elo.Ratings(k_fixed=20, home=100)
+    assert r.prob("a", "b") == pytest.approx(1 / (1 + 10 ** (100 / 400)))   # b (second, home) favoured
+    r.update("a", "b", a_won=True)
+    assert r.r["a"] == pytest.approx(1500 + 20 * (1 - 1 / (1 + 10 ** (100 / 400))))
