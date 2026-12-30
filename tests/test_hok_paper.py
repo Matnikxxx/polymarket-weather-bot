@@ -56,3 +56,21 @@ def test_settle_by_side():
     s = hp.settle(led, lambda mid: {"closed": True, "outcomePrices": json.dumps(["0", "1"])}, NOW)
     assert s[0]["won"] is True and s[0]["pnl"] == pytest.approx(20 - 10 - 0.1)
     assert hp.settle(led, lambda mid: {"closed": False, "outcomePrices": '["0.4","0.6"]'}, NOW) == []
+
+
+def test_nhl_config_uses_home_advantage_and_its_own_margin():
+    cfg = hp.LEAGUES["nhl"]
+    assert cfg["margin"] == 0.12 and cfg["ledger"] == "paper/nhl_ledger.jsonl"
+    r = hp.new_ratings("nhl")
+    assert r.prob("a", "b") < 0.5                       # second-named (home) team favoured at equal ratings
+    for i in range(12):
+        r.update("nhl:a", f"nhl:x{i}", True)
+        r.update("nhl:b", f"nhl:y{i}", False)
+    books = {"T1x": book([(0.5, 100)]), "T2x": book([(0.5, 100)])}
+    e = ev("x", NOW + 3600)
+    # a small edge that passes HOK's 0.03 margin but not NHL's 0.12 -> no NHL position
+    lp = lambda cid: round(r.prob("nhl:a", "nhl:b") - 0.05, 4)
+    assert hp.open_positions([e], r, lambda t: books[t], lp, [], NOW, league="nhl") == []
+    lp2 = lambda cid: round(r.prob("nhl:a", "nhl:b") - 0.2, 4)
+    rows = hp.open_positions([e], r, lambda t: books[t], lp2, [], NOW, league="nhl")
+    assert len(rows) == 1 and rows[0]["league"] == "nhl"

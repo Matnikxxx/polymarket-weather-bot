@@ -36,3 +36,14 @@ out-of-sample trades number only 51, and the result depends on the margin. Over 
 −3.5% (474 trades, 95% CI −14.2% to +7.3%), 0.12 +10.8% (173, CI −7.7% to +29.2%, 10 of 11 months positive), 0.16
 +22.4% (59, CI −10.2% to +56.1%). Every interval includes zero. Not a demonstrated edge; a possible paper-test
 candidate at most.
+
+## Correction (2026-12-30): team names
+
+Polymarket changed NHL names from nicknames ("Capitals") to full names ("Washington Capitals") on 2026-12-20, so
+every team restarted as unrated in the last ten days of the sample. With names keyed by nickname (32 teams) and the
+same fixed settings, the result changes: Brier Elo 0.2449 vs Polymarket 0.2387; training now picks margin 0.16 (train
++22.0% on 46 trades), and out of sample there are only 13 validation trades (+23.6%) and 1 test trade (lost).
+**The pre-registered split no longer passes.** Whole period: margin 0.08 −3.1% (487 trades, 95% CI −13.6% to +7.3%),
+0.12 +9.8% (178, CI −8.0% to +28.5%), 0.16 +20.3% (60, CI −13.5% to +53.6%). Every interval includes zero. Verdict:
+no demonstrated edge. The numbers above this section are kept as the original (flawed) run. `results/nhl.json` holds
+the corrected run.

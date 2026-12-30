@@ -39,7 +39,8 @@ def main(argv=None):
     tc.add_argument("--workers", type=int, default=8)
     sub.add_parser("tennis-analyse")
     sub.add_parser("esports-collect")
-    sub.add_parser("hok-paper")
+    hp_ = sub.add_parser("hok-paper")
+    hp_.add_argument("--league", default="hok", choices=["hok", "nhl"])
     sub.add_parser("nba-collect")
     sub.add_parser("nba-analyse")
     sub.add_parser("cbb-collect")
@@ -105,7 +106,7 @@ def main(argv=None):
         tan.main("data/nhl/matches.jsonl", md="NHL.md", name="nhl", title="Polymarket NHL vs Elo")
     elif a.cmd == "hok-paper":
         from . import hok_paper
-        print(json.dumps(hok_paper.run(Client(min_interval_s=0.0)), indent=1))
+        print(json.dumps(hok_paper.run(Client(min_interval_s=0.0), a.league), indent=1))
     elif a.cmd == "esports-collect":
         from .tennis import collect as tcol
         print(json.dumps(tcol.run(Client(min_interval_s=0.0), tuple(tcol.ESPORTS), out="data/esports/matches.jsonl"),

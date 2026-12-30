@@ -124,3 +124,6 @@ margins, validation −17.7%, test −30.2%). No edge.
 Elo with K = 8 and +50 for the home team, fixed before looking at results. Polymarket was more accurate (Brier 0.239
 vs 0.245). Betting only on large disagreements (≥ 12 points) passed the train/validation/test split, but on just 51
 out-of-sample trades, with every confidence interval including zero and smaller margins losing: weak, not an edge.
+
+NHL correction: after keying team names by nickname (Polymarket switched to full names on 2026-12-20), the
+train/validation/test split no longer passes (1 test trade). No edge.

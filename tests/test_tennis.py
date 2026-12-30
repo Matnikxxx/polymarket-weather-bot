@@ -84,3 +84,10 @@ def test_fixed_k_and_home_advantage():
     assert r.prob("a", "b") == pytest.approx(1 / (1 + 10 ** (100 / 400)))   # b (second, home) favoured
     r.update("a", "b", a_won=True)
     assert r.r["a"] == pytest.approx(1500 + 20 * (1 - 1 / (1 + 10 ** (100 / 400))))
+
+
+def test_nhl_full_and_short_names_share_a_rating():
+    from pwb.tennis.analysis import _key
+    assert _key("nhl", "Washington Capitals") == _key("nhl", "Capitals") == "nhl:capitals"
+    assert _key("nhl", "Toronto Maple Leafs") == _key("nhl", "Maple Leafs")
+    assert _key("atp", "Musetti") == "atp:musetti"

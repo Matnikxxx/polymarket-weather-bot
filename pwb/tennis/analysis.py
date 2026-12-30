@@ -20,8 +20,18 @@ ELO_PARAMS = {"nba": {"k_fixed": 20, "home": 100}, "cbb": {"k_fixed": 30, "home"
               "nhl": {"k_fixed": 8, "home": 50}}  # standard Elo; second-named team is home (NBA wins 54%, CBB 69%)
 
 
+# Polymarket switched NHL names from "Capitals" to "Washington Capitals" on 2026-12-20; key both by nickname
+NHL_NICKNAMES = ("maple leafs", "red wings", "blue jackets", "golden knights", "ducks", "bruins", "sabres", "flames",
+                 "hurricanes", "blackhawks", "avalanche", "stars", "oilers", "panthers", "kings", "wild", "canadiens",
+                 "predators", "devils", "islanders", "rangers", "senators", "flyers", "penguins", "sharks", "kraken",
+                 "blues", "lightning", "canucks", "capitals", "jets", "mammoth", "utah hockey club", "coyotes")
+
+
 def _key(tour, name):
-    return f"{tour}:{name.strip().lower()}"
+    n = name.strip().lower()
+    if tour == "nhl":
+        n = next((k for k in NHL_NICKNAMES if n == k or n.endswith(" " + k)), n)
+    return f"{tour}:{n}"
 
 
 def predictions(ms, lead_s: int = LEAD_S, min_matches: int = MIN_MATCHES):
