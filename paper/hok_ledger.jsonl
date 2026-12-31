@@ -7,3 +7,4 @@
 {"type": "settle", "key": "hok-edg-uug-2026-12-31", "ts": 1798712518, "won": false, "pnl": -10.35}
 {"type": "open", "rule": 1, "league": "hok", "key": "hok-jdg-esp-2026-12-31", "ts": 1798715840, "market_id": "8088906", "event_id": "1630618", "start_ts": 1798718400, "teams": ["JD Gaming", "eStar Pro"], "side": 0, "team": "JD Gaming", "elo": 0.9405, "ref": 0.85, "limit": 0.9063, "shares": 11.363636363636363, "stake": 10.0, "price": 0.88, "fee": 0.06}
 {"type": "settle", "key": "hok-qingji-drg-2026-12-31", "ts": 1798723316, "won": true, "pnl": 17.45777777777778}
+{"type": "settle", "key": "hok-jdg-esp-2026-12-31", "ts": 1798734105, "won": true, "pnl": 1.3036363636363633}
