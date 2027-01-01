@@ -9,3 +9,4 @@
 {"type": "settle", "key": "hok-qingji-drg-2026-12-31", "ts": 1798723316, "won": true, "pnl": 17.45777777777778}
 {"type": "settle", "key": "hok-jdg-esp-2026-12-31", "ts": 1798734105, "won": true, "pnl": 1.3036363636363633}
 {"type": "no_fill", "rule": 1, "league": "hok", "key": "hok-hero-we-2027-01-01", "ts": 1798780904, "market_id": "8108727", "event_id": "1634942", "start_ts": 1798783200, "teams": ["Hero JiuJing", "Team WE"], "side": 0, "team": "Hero JiuJing", "elo": 0.719, "ref": 0.6799999728, "limit": 0.6781}
+{"type": "open", "rule": 1, "league": "hok", "key": "hok-ksg-dyg-2027-01-01", "ts": 1798791702, "market_id": "8109811", "event_id": "1635457", "start_ts": 1798794000, "teams": ["Kuaishou Gaming", "Douyu Gaming"], "side": 0, "team": "Kuaishou Gaming", "elo": 0.7741, "ref": 0.6899999952, "limit": 0.7344, "shares": 14.084507042253522, "stake": 10.0, "price": 0.71, "fee": 0.14500000000000002}
