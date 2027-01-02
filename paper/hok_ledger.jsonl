@@ -18,3 +18,4 @@
 {"type": "settle", "key": "hok-rw-edg-2027-01-02", "ts": 1798881704, "won": true, "pnl": 5.445}
 {"type": "open", "rule": 1, "league": "hok", "key": "hok-jdg-agsp-2027-01-02", "ts": 1798888910, "market_id": "8138301", "event_id": "1641219", "start_ts": 1798891200, "teams": ["JD Gaming", "AG Super Play"], "side": 0, "team": "JD Gaming", "elo": 0.7512, "ref": 0.51, "limit": 0.7109, "shares": 19.23076923076923, "stake": 10.0, "price": 0.52, "fee": 0.24}
 {"type": "settle", "key": "hok-lgd-wb-2027-01-02", "ts": 1798896115, "won": true, "pnl": 37.22404761904762}
+{"type": "settle", "key": "hok-jdg-agsp-2027-01-02", "ts": 1798900828, "won": false, "pnl": -10.24}
