@@ -14,3 +14,4 @@
 {"type": "settle", "key": "hok-ksg-dyg-2027-01-01", "ts": 1798806114, "won": true, "pnl": 3.939507042253522}
 {"type": "settle", "key": "hok-ttg-rngm-2027-01-01", "ts": 1798816901, "won": true, "pnl": 0.10429103424000002}
 {"type": "open", "rule": 1, "league": "hok", "key": "hok-rw-edg-2027-01-02", "ts": 1798867299, "market_id": "8135896", "event_id": "1640189", "start_ts": 1798869600, "teams": ["Rogue Warriors", "EDward Gaming"], "side": 1, "team": "EDward Gaming", "elo": 0.1852, "ref": 0.39, "limit": 0.7761, "shares": 15.625, "stake": 10.0, "price": 0.64, "fee": 0.18}
+{"type": "open", "rule": 1, "league": "hok", "key": "hok-lgd-wb-2027-01-02", "ts": 1798878116, "market_id": "8137405", "event_id": "1640709", "start_ts": 1798880400, "teams": ["LGD NBW", "Weibo Gaming"], "side": 0, "team": "LGD NBW", "elo": 0.3127, "ref": 0.2, "limit": 0.2728, "shares": 47.61904761904762, "stake": 10.0, "price": 0.21, "fee": 0.395}
